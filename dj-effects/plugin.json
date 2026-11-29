@@ -1,7 +1,7 @@
 {
   "name": "DJ Effects",
   "manufacturer": "Jan Nehring",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "format": "vst2",
   "kind": "effect",
   "uid": "Jwkd",
@@ -35,8 +35,8 @@
   ],
   "file32": "VST/dj-effects-arm32.so",
   "file64": "VST/dj-effects-arm64.so",
-  "description": "One-knob DJ effects: a Macro knob from neutral to extreme, with several modes. Mode 1: DJ Filter (lowpass to the left, highpass to the right).",
+  "description": "One-knob DJ effects: a Macro knob takes the effect from off (centre) to extreme (either end). Eleven modes: DJ Filter, Space, Dub Echo, Noise, Crush, Gate, Roll, Jet, Barber Pole, Wash Out, Tape Stop.",
   "author": "Jan Nehring",
-  "url": "",
+  "url": "https://github.com/jnehring/mpc-plugins",
   "license": "MIT"
 }

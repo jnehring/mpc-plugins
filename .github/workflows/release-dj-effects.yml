@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version, the same as dj-effects/plugin.json (e.g. 1.1.0)
+        description: Version, the same as dj-effects/plugin.json (e.g. 1.0.0)
         required: true
       dry_run:
         description: Build and package only, no draft release

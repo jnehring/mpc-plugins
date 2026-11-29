@@ -99,11 +99,11 @@ Versions are `X.Y.Z`. Raise Z for fixes and Y for new parameters, modes or pages
 
 ### Steps
 
-1. **Prepare.** Set the new version in `plugin.json` (`version`) and in `src/` (`info.version`, for example 1100 for 1.1.0). Build and test locally, and commit.
+1. **Prepare.** Set the new version in `plugin.json` (`version`) and in `src/` (`info.version`, for example 1000 for 1.0.0). Build and test locally, and commit.
 2. **Update the pin.** The workflow uses `open-mpc/mpc-vst-plugins` at one commit, written twice in the workflow file (`uses: ...@<sha>` and `tools_ref`). Move both to the current `main` of that repository before every release. Its install scripts and checks reach the release only through this pin.
 3. **Dry run.** On GitHub, go to **Actions → Release DJ Effects → Run workflow**, enter the version and leave **dry_run** ticked. The run builds both CPUs with the SDK pinned in open-mpc's repository, packages the zips, runs the catalog check and keeps the zips as run artifacts.
 4. **Draft.** Run it again with **dry_run** unticked. The zips are then attached to a draft release, tagged `dj-effects-v<version>`, that is not public yet.
-5. **Test on a device.** Install the draft's `-mpc-sdk.zip` on an MPC as described in [Install a plugin](#install-a-plugin-on-your-mpc). Load the plugin, play through every mode, turn every Q-Link, and save and reload a project. Then add the device to `tested.json` at the repository root, for example `[{"version": "1.1.0", "device": "MPC Live II", "firmware": "3.10.1", "date": "2026-11-29"}]`. The catalog shows it as "Tested on".
+5. **Test on a device.** Install the draft's `-mpc-sdk.zip` on an MPC as described in [Install a plugin](#install-a-plugin-on-your-mpc). Load the plugin, play through every mode, turn every Q-Link, and save and reload a project. Then add the device to `tested.json` at the repository root, for example `[{"version": "1.0.0", "device": "MPC Live II", "firmware": "3.10.1", "date": "2026-11-29"}]`. The catalog shows it as "Tested on".
 6. **Publish.** Publish the draft on GitHub. Publishing creates the tag, and people get exactly the zip you tested.
 
 **CPU figure (optional):** the release's `INSTALL.md` has a CPU section only if `dj-effects/bench.txt` exists. That file is the `-j` output of open-mpc's `tools/bench.sh`, measured on a device (see their `docs/BENCH.md`).
@@ -113,18 +113,18 @@ Versions are `X.Y.Z`. Raise Z for fixes and Y for new parameters, modes or pages
 With `mpc-vst-plugins` checked out next to the plugins, the same zips can be made by hand. Run this after `build.py`, from the repository root:
 
 ```bash
-python3 mpc-vst-plugins/tools/sdk_release.py "dj-effects/build/Jan Nehring - VST - DJ Effects" --version 1.1.0 --id dj-effects --repo jnehring/mpc-plugins --license MIT -o dist
+python3 mpc-vst-plugins/tools/sdk_release.py "dj-effects/build/Jan Nehring - VST - DJ Effects" --version 1.0.0 --id dj-effects --repo jnehring/mpc-plugins --license MIT -o dist
 ```
 
 ```bash
-python3 mpc-vst-plugins/tools/sdk_zip.py dist/DJ-Effects-1.1.0-mpc-sdk.zip dist/*-mpc-armv7.zip dist/*-mpc-aarch64.zip
+python3 mpc-vst-plugins/tools/sdk_zip.py dist/DJ-Effects-1.0.0-mpc-sdk.zip dist/*-mpc-armv7.zip dist/*-mpc-aarch64.zip
 ```
 
 ```bash
-python3 mpc-vst-plugins/tools/catalog_check.py dist/DJ-Effects-1.1.0-mpc-armv7.zip --catalog --expect-id dj-effects --expect-repo jnehring/mpc-plugins
+python3 mpc-vst-plugins/tools/catalog_check.py dist/DJ-Effects-1.0.0-mpc-armv7.zip --catalog --expect-id dj-effects --expect-repo jnehring/mpc-plugins
 ```
 
-The zip names follow the plugin name; check `dist/` for the exact names. Attach the zips to a GitHub release tagged `dj-effects-v1.1.0`.
+The zip names follow the plugin name; check `dist/` for the exact names. Attach the zips to a GitHub release tagged `dj-effects-v1.0.0`.
 
 ### Listing in the open-mpc catalog
 
