@@ -103,7 +103,15 @@ Versions are `X.Y.Z`. Raise Z for fixes and Y for new parameters, modes or pages
 2. **Update the pin.** The workflow uses `open-mpc/mpc-vst-plugins` at one commit, written twice in the workflow file (`uses: ...@<sha>` and `tools_ref`). Move both to the current `main` of that repository before every release. Its install scripts and checks reach the release only through this pin.
 3. **Dry run.** On GitHub, go to **Actions → Release DJ Effects → Run workflow**, enter the version and leave **dry_run** ticked. The run builds both CPUs with the SDK pinned in open-mpc's repository, packages the zips, runs the catalog check and keeps the zips as run artifacts.
 4. **Draft.** Run it again with **dry_run** unticked. The zips are then attached to a draft release, tagged `dj-effects-v<version>`, that is not public yet.
-5. **Test on a device.** Install the draft's `-mpc-sdk.zip` on an MPC as described in [Install a plugin](#install-a-plugin-on-your-mpc). Load the plugin, play through every mode, turn every Q-Link, and save and reload a project. Then add the device to `tested.json` at the repository root, for example `[{"version": "1.0.0", "device": "MPC Live II", "firmware": "3.10.1", "date": "2026-11-29"}]`. The catalog shows it as "Tested on".
+5. **Test on a device.** Install the draft's `-mpc-sdk.zip` on an MPC as described in [Install a plugin](#install-a-plugin-on-your-mpc). Load the plugin, play through every mode, turn every Q-Link, and save and reload a project. Then add a record to `tested.json` at the repository root. Every record names its plugin with `id`, because this repository is meant to hold several plugins, and the catalog ignores records without `id` once there are two:
+
+   ```json
+   [
+     {"id": "dj-effects", "version": "1.0.0", "device": "MPC Live II", "firmware": "3.10.1", "date": "2026-11-29"}
+   ]
+   ```
+
+   The catalog shows these records as "Tested on".
 6. **Publish.** Publish the draft on GitHub. Publishing creates the tag, and people get exactly the zip you tested.
 
 **CPU figure (optional):** the release's `INSTALL.md` has a CPU section only if `dj-effects/bench.txt` exists. That file is the `-j` output of open-mpc's `tools/bench.sh`, measured on a device (see their `docs/BENCH.md`).
@@ -124,7 +132,7 @@ python3 mpc-vst-plugins/tools/sdk_zip.py dist/DJ-Effects-1.0.0-mpc-sdk.zip dist/
 python3 mpc-vst-plugins/tools/catalog_check.py dist/DJ-Effects-1.0.0-mpc-armv7.zip --catalog --expect-id dj-effects --expect-repo jnehring/mpc-plugins
 ```
 
-The zip names follow the plugin name; check `dist/` for the exact names. Attach the zips to a GitHub release tagged `dj-effects-v1.0.0`.
+The zips are named after the plugin's name with hyphens for spaces (`DJ-Effects-<version>-mpc-armv7.zip`). Attach the zips to a GitHub release tagged `dj-effects-v1.0.0`.
 
 ### Listing in the open-mpc catalog
 
@@ -139,11 +147,23 @@ This is done once per plugin, after its first published release. Open a pull req
   "kind": "effect",
   "license": "MIT",
   "summary": "One-knob DJ effects: filter, space, dub echo, roll, tape stop and six more on a single Macro knob.",
-  "tags": ["dj", "filter", "delay", "reverb"]
+  "tags": ["dj", "filter", "delay", "reverb"],
+  "asset_pattern": "DJ-Effects-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/jnehring/mpc-plugins/dj-effects-v1.0.0/dj-effects/spec/screenshot.png"
 }
 ```
 
-The entry has no versions or checksums: the catalog reads them from this repository's releases. A nightly build checks each new release (layout, checksums, ARM builds, installer, id, uid and repository) and lists it if it passes. If this repository ever holds more than five plugins, open-mpc wants a collection entry for them as well (see their `catalog/README.md`).
+The entry has no versions or checksums: the catalog reads them from this repository's releases. A nightly build checks each new release (layout, checksums, ARM builds, installer, id, uid and repository) and lists it if it passes. The screenshot link is pinned to the release tag, so it works once that release is published.
+
+### Several plugins in this repository
+
+The catalog takes several plugins from one repository when each of them has:
+
+- **its own tag prefix** ending in `v<version>`, for example `dj-effects-v1.0.0`. The plugin's release workflow sets it (`tag`).
+- **its own `asset_pattern`** in its catalog entry, which matches only its own zips, for example `DJ-Effects-*-mpc-armv7.zip`. Without it, the catalog could take another plugin's zip from the same repository.
+- **its `id` on every record in `tested.json`.**
+
+A new plugin gets its own workflow, a copy of `release-dj-effects.yml` with its own `sdk_project`, `plugin_id`, `tag` and `about`, and its own catalog entry. With more than five plugins in this repository, the catalog also needs a collection: a file `catalog/collections/<id>.json` in open-mpc's repository, plus `"collection": "<id>"` in each plugin's entry (see their `catalog/README.md`).
 
 ## Licence
 
