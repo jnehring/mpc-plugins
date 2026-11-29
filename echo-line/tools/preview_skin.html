@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Echo Line skin preview</title>
+<!-- An approximate render of skins/TUI.json in a browser, for checking the layout while
+     working on tools/make_skin.py. It is not the MPC's renderer: fonts, focus and touch
+     behaviour differ. Open it from the echo-line folder through a local web server, e.g.
+       python3 -m http.server 8000   then   http://localhost:8000/tools/preview_skin.html
+     Add ?tab=2 (TONE), ?tab=3 (LOOP), ?menu=1 (machine tiles), ?state=3 (Loop State). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&display=swap">
+<style>
+  body { margin: 0; background: #0b0b0c; font-family: "Titillium Web", sans-serif; }
+  #screen { position: relative; width: 1280px; height: 628px; overflow: hidden; background: #141315; }
+  .e { position: absolute; box-sizing: border-box; display: flex; white-space: nowrap; overflow: hidden; }
+  .e img { position: absolute; left: 0; top: 0; }
+  #fk { display: grid; grid-template-columns: repeat(6, 1fr); width: 1280px; height: 62px; background: #0f0e10; color: #5d5a62; font-size: 20px; }
+  #fk div { display: grid; place-items: center; }
+  #fk .on { color: #fff; font-weight: 700; box-shadow: inset 0 3px 0 #d31145; }
+</style>
+<div id="screen"></div>
+<div id="fk"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const TAB = +(q.get("tab") || 1), MENU = +(q.get("menu") || 0);
+// normalised parameter values: the plugin's defaults
+const N = {0: 0.5127, 1: 40/110, 2: 0.3, 3: 0.2, 4: 0.25, 5: 0.3, 6: 0.2, 7: 0.4, 8: 1, 9: 0.355, 10: 0.329, 11: 0.5, 12: 0, 13: 0.5,
+           14: 0.5, 15: 0, 16: 0, 17: 0, 18: 0, 19: 60/140, 20: 0, 21: 0, 22: 0, 23: 0.5, 24: 0.75, 25: 0, 26: 0.5, 27: 0, 28: +(q.get("state") || 0) / 4};
+if (q.get("machine")) N[3] = +q.get("machine") / 5;
+const TEXT = {0: "1/8D 375 ms", 1: "40", 2: "30", 4: "25%", 5: "30%", 6: "20%", 7: "0.61 s", 9: "80 Hz", 10: "6.0 kHz", 11: "+0.0 dB", 14: "R +0%",
+              15: "0", 22: "0%", 23: "+0 st", 24: "x1.00", 25: "Off", 26: "50"};
+const STEPS = {3: 6, 8: 2, 12: 2, 13: 3, 21: 6, 25: 7, 27: 2, 28: 5};
+const local = {"Local/2/machineMenu": MENU};
+function val(h) {
+  if (h in local) return local[h];
+  const m = /Parameter (\d+)/.exec(h); return m ? N[+m[1]] : 0;
+}
+function step(h, n) { return Math.round(val(h) * (n - 1)); }
+function visible(b) {
+  for (const c of b.additionalInvalidatingHandles || []) {
+    const m = /^IndexedEnabling\/(\d+)\/(\d+)\/(.*)$/.exec(c);
+    if (m && step(m[3], +m[2]) !== +m[1]) return false;
+  }
+  return true;
+}
+const R = s => s.split(" ").map(Number);
+const col = a => "#" + a.slice(2) ;
+function draw(entries, parent, ox, oy, defs, remap) {
+  for (const e of entries) {
+    const b = e.bounds; if (!visible(b)) continue;
+    const [x, y, w, h] = R(b.bounds);
+    const cd = e.componentData, d = cd.data;
+    const map = {}; for (const kv of e["handle remapping"].map) map[kv.key] = kv.value;
+    const H = hn => (map[hn] || (remap && remap[hn]) || hn);
+    const div = document.createElement("div"); div.className = "e";
+    Object.assign(div.style, {left: (ox + x) + "px", top: (oy + y) + "px", width: w + "px", height: h + "px"});
+    if (defs[cd.type]) { draw(defs[cd.type].componentsData, parent, ox + x, oy + y, defs, {Data: H("Data")}); continue; }
+    if (cd.type === "Image") {
+      const img = new Image(); img.src = "../skins/" + d.image;
+      if (d.imageType === "FilmStrip") {
+        img.onload = () => { const fh = img.naturalHeight / d.numFrames, f = Math.round(val(H(d.handleName)) * (d.numFrames - 1));
+          img.style.top = (-f * fh * h / fh) + "px"; img.style.width = w + "px"; img.style.height = (img.naturalHeight * h / fh) + "px"; };
+      } else { img.style.width = w + "px"; img.style.height = h + "px"; }
+      div.appendChild(img);
+    } else if (cd.type === "Button") {
+      const hdl = H(d.handleName).replace("ResetOnGestureEnd/", "");
+      const n = Math.max(d.numButtonsInGroup, 2), on = step(hdl, n) === d.buttonId;
+      const img = new Image(); img.src = "../skins/" + (on ? d.onImage : d.offImage); div.appendChild(img);
+    } else if (cd.type === "Knob") {
+      const img = new Image(); img.src = "../skins/" + d.filmStrip;
+      img.onload = () => { const fh = img.naturalHeight / d.numFrames, f = Math.round(val(H("Data")) * (d.numFrames - 1)); img.style.top = (-f * fh) + "px"; };
+      div.appendChild(img);
+    } else if (cd.type === "Slider") {
+      const v = val(H("Data"));
+      if (d.revealedImage) { const r = new Image(); r.src = "../skins/" + d.revealedImage; r.style.clipPath = `inset(0 ${(1 - v) * 100}% 0 0)`; div.appendChild(r); }
+      const t = new Image(); t.src = "../skins/" + d.thumbImage;
+      t.onload = () => { t.style.left = (v * (w - t.naturalWidth)) + "px"; }; div.appendChild(t);
+    } else if (cd.type === "Label") {
+      const ts = d.textStyle, j = ts.justification;
+      let s = d.type === "Text" ? d.text : (TEXT[/Parameter (\d+)/.exec(H(d.handleName))?.[1]] ?? "?");
+      const pre = /WithPrefix\[(.*?)\]/.exec(H(d.handleName)); if (pre && d.type !== "Text") s = pre[1] + s;
+      if (ts.case === "Upper Case") s = s.toUpperCase();
+      Object.assign(div.style, {color: col(ts.colour), fontSize: ts.font.height + "px", alignItems: "center",
+        fontWeight: {Regular: 400, SemiBold: 600, Bold: 700, Black: 900}[ts.font.style] || 400,
+        justifyContent: j.includes("horizontallyCentred") ? "center" : (j.includes("right") ? "flex-end" : "flex-start"), lineHeight: 1});
+      div.textContent = s;
+    } else continue;
+    parent.appendChild(div);
+  }
+}
+fetch("../skins/TUI.json").then(r => r.json()).then(j => {
+  const defs = {}; for (const kv of j.pageData.componentDefinitions.localComponentDefinitions) defs[kv.key] = kv.value;
+  const tab = j.pageData.tabs[TAB - 1];
+  draw(tab.componentDefinition.componentsData, document.getElementById("screen"), 0, 0, defs, null);
+  document.getElementById("fk").innerHTML = j.pageData.tabs.map((t, i) => `<div class="${i === TAB - 1 ? "on" : ""}">${t.tabName}</div>`).join("") + "<div></div><div></div><div></div>";
+});
+</script>
