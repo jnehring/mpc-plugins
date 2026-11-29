@@ -670,6 +670,27 @@ def toggle(name, param, x, y, w, h, caption, img_on=None, momentary=False, only=
                gesture="Instant", only=only)
 
 
+def momentary_key(name, param, x, y, w, h, caption):
+    """A key that is on only while touched. On the MPC the only control found to spring back
+    when the finger lifts is a knob that takes its value from the touch angle
+    (AbsoluteRotaryKnob) bound to ResetOnGestureEnd: buttons with that handle do not react.
+    So the key is its images and caption with an invisible such knob on top, centred on the
+    key's bottom edge: every touch on the key falls in the knob's upper half, which gives a
+    value well above zero, and the plugin counts any value above zero as on."""
+    BUTTON_SIZES.add((w, h))
+    on, off = btn_images(w, h)
+    r = rect(x - 8, y - 8, w + 16, h + 16)
+    out = [image(name + " off", r, off),
+           image(name + " on", r, on, only=["NonZero/Parameter %d" % param]),
+           text(name + " text", rect(x, y, w, h), caption, 19, WHITE, "horizontallyCentred verticallyCentred", "Bold",
+                "Upper Case", handle="Parameter %d" % param)]
+    data = O([("version", 4), ("knobType", "FilmStrip"), ("filmStrip", "clear_strip.png"), ("numFrames", 2),
+              ("invert", False), ("dragOrientation", "AbsoluteRotaryKnob"),
+              ("handleName", "ResetOnGestureEnd/Parameter %d" % param)])
+    out.append(entry(name, "Knob", data, rect(x, y, w, 2 * h), focus="No", show="Show"))
+    return out
+
+
 def knob_cards(names, params, y, colour_names=None, bipolar=()):
     out = []
     for i, (nm, p) in enumerate(zip(names, params)):
@@ -698,7 +719,7 @@ def tab_echo():
     first = len(C)
     C += radio("routing", P_ROUTING, 584, 18, 150, 92, ["Insert", "Send"], 21)
     C += toggle("freeze", P_FREEZE, 896, 18, 170, 92, "Freeze", ice=True)
-    C += toggle("throw", P_THROW, 1078, 18, 178, 92, "Throw")   # latch until the TEST page shows what works
+    C += momentary_key("throw", P_THROW, 1078, 18, 178, 92, "Throw")
     # time value, Tap, Grid
     C.append(value("time value", rect(24, 120, 720, 82), P_TIME, 52))
     C += toggle("tap", P_TAP, 760, 120, 150, 80, "Tap")
@@ -812,7 +833,7 @@ def tab_loop():
     C.append(image("armed glow", rect(CAP_X - 8, CAP_Y - 8, CAP_W + 16, CAP_H + 16), "capture_glow.png", "Parameter %d" % P_LOOPSTATE, 5))
     C += toggle("capture", P_CAPTURE, CAP_X, CAP_Y, CAP_W, CAP_H, "Capture")
     C += toggle("freeze", P_FREEZE, 904, 18, 170, 92, "Freeze", ice=True)
-    C += toggle("throw", P_THROW, 1086, 18, 170, 92, "Throw")   # latch until the TEST page shows what works
+    C += momentary_key("throw", P_THROW, 1086, 18, 170, 92, "Throw")
     # the loop window: one slider per Length, each with a thumb of that width
     for i, _ in enumerate(WINDOW_FRACS):
         C.append(instance("Position %d" % i, "window%d" % i, P_POSITION, rect(LOOPBAR_X, LOOPBAR_Y, LOOPBAR_W, LOOPBAR_H),
@@ -831,37 +852,6 @@ def tab_loop():
     return C
 
 
-# ---- TEST (temporary): which control works as a momentary Throw on the MPC? ----------------
-def tab_test():
-    C = [image("background", rect(0, 0, 1280, 628), "bg_plain.png")]
-    C.append(value("throw state", rect(24, 20, 640, 80), P_THROW, 64, handle="WithPrefix[THROW ]/Parameter %d" % P_THROW))
-    C.append(value("send state", rect(700, 20, 556, 80), P_MIX, 40, SUBTEXT, handle="WithPrefix[SEND ]/Parameter %d" % P_MIX))
-    C.append(text("test hint", rect(24, 100, 1232, 40), "Hold each control, then let go: does Throw go On, and back to Off?", 18, GREY, case="Original"))
-    reset = "ResetOnGestureEnd/Parameter %d" % P_THROW
-    W, Y, H = 232, 170, 330
-    captions = ["1 Key (latch)", "2 Key Hold", "3 Fader", "4 Knob touch", "5 Knob drag"]
-    for k, cap in enumerate(captions):
-        x = 24 + k * (W + 18)
-        C.append(text("test cap %d" % k, rect(x, Y + H + 10, W, 40), cap, 18, WHITE, "horizontallyCentred verticallyCentred", "Bold", "Original"))
-    BUTTON_SIZES.add((200, 200))
-    on, off = btn_images(200, 200)
-    x = 24 + 16
-    C += key("test key latch", x, Y + 60, 200, 200, off, on, when(P_THROW, 1, 2), "Throw", 22, "Parameter %d" % P_THROW)
-    x = 24 + (W + 18) + 16
-    C += key("test key hold", x, Y + 60, 200, 200, off, on, when(P_THROW, 1, 2), "Throw", 22, "Parameter %d" % P_THROW, gesture="Hold")
-    x = 24 + 2 * (W + 18) + 56
-    C.append(entry("test fader", "Slider", O([("version", 2), ("sliderType", "ColourBar"), ("direction", "Vertical"),
-                                              ("backgroundColour", "ff2a2a2a"), ("outlineColour", "ff6a6a6c"), ("valueColour", argb(RED)),
-                                              ("isBipolar", False), ("handleName", reset)]),
-                   rect(x, Y, 120, H), focus="No", show="Show"))
-    for k, orient in ((3, "AbsoluteRotaryKnob"), (4, "Vertical")):
-        x = 24 + k * (W + 18) + (W - 200) / 2
-        C.append(entry("test knob %d" % k, "Knob", O([("version", 4), ("knobType", "GenericLegacy"), ("dragOrientation", orient),
-                                                        ("handleName", reset)]),
-                       rect(x, Y + 60, 200, 200), focus="No", show="Show"))
-    return C
-
-
 INTERACTIVE = {"Button", "Slider", "Knob", "header", "knobCard", "knobCardBi", "timeline", "timelineLine"} | {"window%d" % i for i in range(6)}
 
 
@@ -874,7 +864,7 @@ def touchables_on_top(comps):
 
 def tui():
     tabs = []
-    for i, (name, comps) in enumerate((("ECHO", tab_echo()), ("TONE", tab_tone()), ("LOOP", tab_loop()), ("TEST", tab_test()))):
+    for i, (name, comps) in enumerate((("ECHO", tab_echo()), ("TONE", tab_tone()), ("LOOP", tab_loop()))):
         comps = touchables_on_top(comps)
         tabs.append(O([("version", 1), ("tabName", name), ("fnKeyIndex", i), ("fnKeySubIndex", 0),
                        ("componentDefinition", component([], comps, "ff141315")), ("qlinkBoundsData", [])]))
@@ -899,7 +889,7 @@ def qlinks():
     loop = rows((P_PITCH, P_SPEED, P_LENGTH, P_POSITION), (P_VOICES, P_VOICEMIX, P_FEEDBACK, P_RETURN))
     to_o = lambda d: O([(k, d[k]) for k in sorted(d, key=lambda s: int(s.split()[1]))])
     maps = [O([("Tab", t), ("SubTab", 1), ("Bank Direction", "RowTopDown"), ("Q-Links", to_o(m))])
-            for t, m in ((1, echo), (2, tone), (3, loop), (4, rows(())))]
+            for t, m in ((1, echo), (2, tone), (3, loop))]
     doc = O([("version", 4), ("info", O([("version", 1), ("type", "CompleteDescription")])),
              ("Screen Mode Q-Links", O([("version", 4), ("map", maps)])),
              ("Program Mode Q-Links", to_o(echo))])
@@ -925,6 +915,7 @@ def main():
         on, off = btn_images(w, h)
         write_png(os.path.join(OUT, on), draw_button(w, h, "on"))
         write_png(os.path.join(OUT, off), draw_button(w, h, "off"))
+    write_png(os.path.join(OUT, "clear_strip.png"), strip([Img(8, 8), Img(8, 8)]))
     for w, h in sorted(CLEAR_SIZES):
         write_png(os.path.join(OUT, "clear_%dx%d.png" % (w, h)), Img(w, h))
     for w, h in sorted(ICE_SIZES):

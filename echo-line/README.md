@@ -122,7 +122,7 @@ It needs Python 3 with numpy, and the SDK next to this folder for the kit's knob
 These work in the host simulator but depend on how MPC OS behaves:
 
 - The plugin writes some parameters itself and tells the MPC (Feedback on Freeze, Color 1-4 on a machine change, Time and Grid after Tap, Freeze after a capture, Tempo and Loop State). It does this from the audio thread, once per change. Check that the knobs and the screen follow, and that nothing stutters.
-- Throw is an `Instant` button bound to `ResetOnGestureEnd/Parameter 17`, meant to be on only while held. The first try with `gestureBehaviour: Hold` gave no reaction on an MPC Live II with MPC OS 3.10.1 (Akai's own skins only use `Instant`). Tap and Capture are plain switches the plugin turns off again after 0.15 s.
+- Throw, on only while held: on an MPC Live II with MPC OS 3.10.1 buttons bound to `ResetOnGestureEnd` do not react (neither `Hold` nor `Instant`). Of five controls tried, only a knob with `dragOrientation: AbsoluteRotaryKnob` bound to `ResetOnGestureEnd/Parameter 17` was on while touched and off when let go. So the Throw key is an invisible such knob over the key's images, centred on the key's bottom edge, and the plugin counts any Throw value above zero as on. Tap and Capture are plain switches the plugin turns off again after 0.15 s.
 - The Time line (grip and red line) and the loop window are `TrackAndThumb` sliders; check that they sit where the value is, and that the keys (now 80 to 92 px high) are easy to hit.
 - The marks film strip is 1232 x 84 px x 71 frames (about 29 MB once decoded).
 
