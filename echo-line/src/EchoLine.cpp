@@ -478,7 +478,7 @@ private:
         char buf[24];
         const char* name = kColorNames[machine][slot];
         if (!std::strcmp(name, "Fade")) { char t[16]; formatMs(5.0f * std::pow(200.0f, v), t, sizeof(t)); return t; }
-        if (!std::strcmp(name, "Motor") || !std::strcmp(name, "Glide")) { std::snprintf(buf, sizeof(buf), "%.2f s", (double)(0.005f + 1.5f * v)); return buf; }
+        if (!std::strcmp(name, "Motor") || !std::strcmp(name, "Glide")) { formatMs(glideSecondsOf(v) * 1000.0f, buf, sizeof(buf)); return buf; }
         if (!std::strcmp(name, "Bits")) { std::snprintf(buf, sizeof(buf), "%d bit", (int)std::lround(16.0f - 12.0f * v)); return buf; }
         if (!std::strcmp(name, "Rate")) { std::snprintf(buf, sizeof(buf), "%.1f kHz", (double)(44.1f * std::pow(4.0f / 44.1f, v))); return buf; }
         if (!std::strcmp(name, "Interval")) { std::snprintf(buf, sizeof(buf), "%+d st", shimmerInterval(v)); return buf; }

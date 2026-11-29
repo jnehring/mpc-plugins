@@ -113,6 +113,8 @@ struct HeadReader
 };
 
 // One head that glides to the new time (the pitch bends while it moves).
+constexpr float kMaxGlideRate = 0.8f;   // the pitch moves at most -28 st .. +9 st while gliding
+
 struct GlideReader
 {
     float d = 4410.0f, coef = 1.0f;
@@ -121,7 +123,13 @@ struct GlideReader
     void setTime(float seconds, float sr) { const float n = seconds * sr; coef = n <= 1.0f ? 1.0f : 1.0f - std::exp(-1.0f / n); }
     float read(const Ring& r, float target, float mod)
     {
-        d += coef * (target - d);
+        // Like a tape motor: it follows the new time quickly, but its speed has a limit
+        // (the head moves at most 0.8 samples per sample), so a big jump is a long, clearly
+        // audible swoop rather than a jump through reverse.
+        float step = coef * (target - d);
+        if (step > kMaxGlideRate) step = kMaxGlideRate;
+        if (step < -kMaxGlideRate) step = -kMaxGlideRate;
+        d += step;
         return r.read(d + mod);
     }
 };
@@ -390,7 +398,10 @@ inline float machineRead(MachineState& s, const MachineParams& p, const Ring& r,
 }
 
 // Glide time of the gliding machines (Tape: Motor, BBD / Lo-Fi: Glide), at least 5 ms.
-inline float glideSeconds(const MachineParams& p) { return 0.005f + 1.5f * p.c[3]; }
+// 0 % = 20 ms, 40 % (the default) = 0.11 s, 100 % = 1.5 s: short times dominate the knob,
+// because the bend you hear gets weaker the slower the motor follows.
+inline float glideSecondsOf(float c) { return 0.02f * std::pow(75.0f, c); }
+inline float glideSeconds(const MachineParams& p) { return glideSecondsOf(p.c[3]); }
 
 } // namespace echoline
 

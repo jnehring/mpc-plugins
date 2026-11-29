@@ -348,6 +348,26 @@ void testTimeChanges()
     }
 }
 
+void testTapeBend()
+{
+    std::printf("\n== Tape: an audible bend when Time jumps ==\n");
+    // Motor at its default 40 %; Time jumps from 375 ms to 400 ms (like the tempo going from 120 to 112.5 BPM)
+    Rig rig([](EchoLine& fx) { wetOnly(kTape, 375.0f, 0.0f)(fx); fx.set(kColor4, 40.0f); });
+    const auto in = sine(440.0, 3.0, 0.25f);
+    const Stereo out = rig.run(in, [&](int, size_t start) { if (start >= (size_t)(1.5 * kSr)) rig.fx.set(kTime, positionOfMs(400.0f)); });
+    double lowest = 1e9;
+    for (size_t a = (size_t)(1.5 * kSr); a + 1764 < (size_t)(2.2 * kSr); a += 441)
+    {
+        double best = 0, bestHz = 0;
+        for (double hz = 200; hz <= 460; hz += 2) { const double p = toneDb(out.l, a, a + 1764, hz); if (bestHz == 0 || p > best) { best = p; bestHz = hz; } }
+        lowest = std::min(lowest, bestHz);
+    }
+    const double st = 12.0 * std::log2(lowest / 440.0);
+    check(st < -1.5, fmt("a 25 ms jump bends the echoes by %.1f semitones (440 Hz down to %.0f Hz)", st, lowest));
+    const double after = frequency(out.l, (size_t)(2.6 * kSr), (size_t)(2.95 * kSr));
+    check(std::fabs(after - 440.0) < 3.0, fmt("then the pitch settles back at %.1f Hz", after));
+}
+
 void testFreezeAndColours()
 {
     std::printf("\n== Freeze, colour memory, Tap ==\n");
@@ -514,6 +534,7 @@ int main(int argc, char** argv)
     testEchoTime();
     testRouting();
     testTimeChanges();
+    testTapeBend();
     testFreezeAndColours();
     testLoop();
     testStability();

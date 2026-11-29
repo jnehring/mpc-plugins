@@ -15,7 +15,7 @@ A delay for Akai MPC standalone hardware, by Jan Nehring. Its time is one contin
 | # | Machine | When Time changes | Color 1 | Color 2 | Color 3 | Color 4 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Digital | Two heads crossfade; the pitch stays. While Time keeps moving the head rests at least 40 ms after each crossfade | Mod (chorus, up to 3 ms) | Diffuse (four allpasses) | Drive | Fade (5 ms .. 1 s) |
-| 2 | Tape | The head glides; the pitch bends | Wobble (wow, flutter, drift) | Saturation (and a bump at 100 Hz) | Age (darker, hiss, dropouts) | Motor (glide 5 ms .. 1.5 s) |
+| 2 | Tape | The head glides; the pitch bends | Wobble (wow, flutter, drift) | Saturation (and a bump at 100 Hz) | Age (darker, hiss, dropouts) | Motor (20 ms .. 1.5 s, default 0.11 s) |
 | 3 | BBD | The clock glides; the pitch bends. The bandwidth follows the time: about 12 kHz at 20 ms, 4 kHz at 300 ms, 1.5 kHz from 2 s | Chorus | Drive (and some pumping) | Age (clock noise, darker) | Glide |
 | 4 | Lo-Fi | The clock glides; the pitch bends | Bits (16 .. 4) | Rate (44.1 .. 4 kHz) | Warble | Glide |
 | 5 | Reverse | Each repeat plays backwards in chunks of length Time (up to 5.9 s) | Mod | Swell (hard to swelling) | Forward (adds normal echoes) | Fade |
