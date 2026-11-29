@@ -171,7 +171,7 @@ public:
         lastMachine_ = clampMachine(getInt(kMachine));
         for (int i = 0; i < 4; ++i) colorMemory_[lastMachine_][i] = get(kColor1 + i);
         lastFreeze_ = getBool(kFreeze);
-        lastThrow_ = getBool(kThrow); throwMovedSend_ = false;
+        lastThrow_ = throwOn(); throwMovedSend_ = false;
         lastTap_ = getBool(kTap);
         lastCapture_ = getBool(kCapture);
         tapCount_ = 0; sinceTap_ = 1e9;
@@ -271,6 +271,8 @@ public:
                 else { std::snprintf(buf, sizeof(buf), "x%.2f%s", (double)std::fabs(s), s < 0.0f ? " Rev" : ""); out = buf; }
                 return true;
             }
+            case kThrow:
+                out = throwOn() ? "On" : "Off"; return true;
             case kPosition: case kDuck: case kVoiceMix:
                 std::snprintf(buf, sizeof(buf), "%d%%", (int)std::lround(v)); out = buf; return true;
             default: return false;
@@ -378,7 +380,7 @@ private:
 
         // Throw: with Routing = Send the Send knob shows 0 dB while Throw is held, and gets
         // its old value back afterwards.
-        const bool thr = getBool(kThrow);
+        const bool thr = throwOn();
         if (thr != lastThrow_)
         {
             if (thr && getInt(kRouting) == kSend) { sendBeforeThrow_ = get(kMix); throwMovedSend_ = true; writeParam(kMix, 50.0f); }
@@ -413,6 +415,10 @@ private:
             sinceTap_ = 0.0;
         }
     }
+
+    // Throw counts as on for any value above zero, so a fader or knob that springs back to
+    // zero when the finger lifts can drive it as well as a key.
+    bool throwOn() const { return getNormalised(kThrow) > 0.02f; }
 
     void releaseKey(int index, int& held, int numFrames)
     {
@@ -467,7 +473,7 @@ private:
         c.lowCutHz = get(kLowCut);
         c.dampingHz = get(kDamping);
         c.freeze = getBool(kFreeze);
-        c.throwOn = getBool(kThrow);
+        c.throwOn = throwOn();
         c.lengthDiv = mpc::clamp(getInt(kLength), 0, 5);
         c.position = get(kPosition) * 0.01f;
         c.pitch = (float)getInt(kPitch);
