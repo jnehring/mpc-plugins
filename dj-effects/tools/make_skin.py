@@ -56,6 +56,10 @@ WHITE, GREY, DIM, SUBTEXT = "fff2f0f5", "ff8d8a92", "ff6f6c76", "ffb7b4bd"
 # ---- layout (tab coordinates, 1280 x 628) -------------------------------------------------
 HEAD_X, HEAD_Y, HEAD_W, HEAD_H = 24, 16, 1232, 104   # mode headline, tap opens the mode list
 CHEV_R = 30
+MENU = "Local/2/modeMenu"            # UI-only switch: 0 = controls shown, 1 = mode picker shown
+OPEN, CLOSED = "IndexedEnabling/1/2/" + MENU, "IndexedEnabling/0/2/" + MENU
+PICKER_TOP = 128
+TILE_X0, TILE_Y0, TILE_W, TILE_H, TILE_GAP = 24, 136, 299, 150, 12
 SIDE_Y, SIDE_W = 150, 300
 LEFT_X, RIGHT_X = 24, 664
 MACRO_SIZE, MACRO_FRAMES = 264, 81
@@ -187,7 +191,7 @@ def mix(a, b, t):
 
 
 # ---- background -----------------------------------------------------------------------------
-def draw_background():
+def draw_background(menu=False):
     im = Img(1280, 628, (0x14, 0x13, 0x15, 255))
     # radial glow behind the knob
     r = np.hypot((im.x - 640) / 900, (im.y - 0.62 * 628) / 420)
@@ -198,7 +202,7 @@ def draw_background():
     col = np.where(t[..., None] < 0.6, c0 + (c1 - c0) * t1, c1 + (c2 - c1) * t2)
     im.paint(np.ones((im.h, im.w)), col)
     # cards of the right column
-    for y in CARD_Y:
+    for y in ([] if menu else CARD_Y):
         im.paint(cov(sd_rrect(im, COL_X, y, COL_W, CARD_H, 10)), (0x1F, 0x1E, 0x22))
         edge = np.abs(sd_rrect(im, COL_X + 0.5, y + 0.5, COL_W - 1, CARD_H - 1, 10)) - 0.5
         im.paint(cov(edge), (0x2D, 0x2B, 0x31))
@@ -206,15 +210,46 @@ def draw_background():
     sd = sd_rrect(im, HEAD_X, HEAD_Y, HEAD_W, HEAD_H, 14)
     im.paint(cov(sd), (0x20, 0x1F, 0x24))
     im.paint(cov(np.abs(sd + 0.5) - 0.5), (0x33, 0x30, 0x38))
-    cx, cy = HEAD_X + HEAD_W - 24 - CHEV_R, HEAD_Y + HEAD_H / 2
-    for k in range(6, 0, -1):
-        im.paint(cov(sd_circle(im, cx, cy, CHEV_R + k)), RED, 0.05)
-    im.paint(cov(sd_circle(im, cx, cy, CHEV_R)), RED)
-    stroke(im, [(cx - 11, cy - 5), (cx, cy + 7), (cx + 11, cy - 5)], 5, (0xFF, 0xFF, 0xFF))
+    if menu:
+        return im
     # direction arrows before LINKS / after RECHTS (the MPC's fonts may lack arrow glyphs)
     cy = SIDE_Y + 13
     for tip, back in ((LEFT_X, LEFT_X + 11), (RIGHT_X + SIDE_W, RIGHT_X + SIDE_W - 11)):
         im.paint(cov(sd_triangle(im, (tip, cy), (back, cy - 7), (back, cy + 7))), (0x6F, 0x6C, 0x76))
+    return im
+
+
+# ---- headline button: red circle with a chevron (down = closed, up = open) -----------------------
+CHEV_BOX = 2 * CHEV_R + 16
+def draw_chevron(up):
+    im = Img(CHEV_BOX, CHEV_BOX)
+    c = CHEV_BOX / 2
+    for k in range(6, 0, -1):
+        im.paint(cov(sd_circle(im, c, c, CHEV_R + k)), RED, 0.05)
+    im.paint(cov(sd_circle(im, c, c, CHEV_R)), RED)
+    d = -1 if up else 1
+    stroke(im, [(c - 11, c - 5 * d), (c, c + 7 * d), (c + 11, c - 5 * d)], 5, (0xFF, 0xFF, 0xFF))
+    return im
+
+
+# ---- mode picker tiles -------------------------------------------------------------------------
+TGLOW = 8
+def draw_tile(kind):
+    im = Img(TILE_W + 2 * TGLOW, TILE_H + 2 * TGLOW)
+    sd = sd_rrect(im, TGLOW, TGLOW, TILE_W, TILE_H, 12)
+    if kind == "on":
+        for k in range(TGLOW, 0, -1):
+            im.paint(cov(sd - k), RED, 0.05)
+        g = np.clip((im.y - TGLOW) / TILE_H, 0, 1)[..., None]
+        im.paint(cov(sd), np.array([0xE0, 0x17, 0x4F]) + (np.array([0xB1, 0x0E, 0x3A]) - np.array([0xE0, 0x17, 0x4F])) * g)
+        im.paint(cov(np.abs(sd + 0.5) - 0.5), (0xFF, 0x4A, 0x76))
+    else:
+        im.paint(cov(sd), (0x26, 0x24, 0x2A) if kind == "off" else (0x1B, 0x1A, 0x1E))
+        im.paint(cov(np.abs(sd + 0.5) - 0.5), (0x38, 0x35, 0x3D))
+    if kind == "close":
+        cx, cy = TGLOW + TILE_W / 2, TGLOW + 52
+        stroke(im, [(cx - 16, cy - 16), (cx + 16, cy + 16)], 5, (0xB7, 0xB4, 0xBD))
+        stroke(im, [(cx - 16, cy + 16), (cx + 16, cy - 16)], 5, (0xB7, 0xB4, 0xBD))
     return im
 
 
@@ -449,8 +484,8 @@ def bg(colour="00000000"):
     return O([("version", 1), ("focussed", img), ("unfocussed", img)])
 
 
-def action(on, handler, data=""):
-    return O([("version", 1), ("onAction", on), ("handler", handler), ("handleName", "Data"), ("additionalData", data)])
+def action(on, handler, data="", handle="Data"):
+    return O([("version", 1), ("onAction", on), ("handler", handler), ("handleName", handle), ("additionalData", data)])
 
 
 def component(actions, children, background="00000000", ignore=False):
@@ -510,25 +545,25 @@ def definitions():
         label("name", rect(14, 12, 120, 34), "Name", "Data", text_style(17, GREY, "left verticallyCentred", "SemiBold", "Upper Case")),
         value_label(rect(134, 10, COL_W - 148, 38), 26, WHITE, "right verticallyCentred"),
         film_knob("fader_h_uni.png", 127, 12, 60, 248, 36, horizontal=True)])
-    # The headline: one tap (or Enter) opens the list of modes.
-    header = component([action("Mouse Down", "Show Overlay", "mode menu"), action("Enter Pressed", "Show Overlay", "mode menu")], [
+    # The headline: one tap (or Enter) shows or hides the mode picker. (The MPC's own list
+    # overlay, MenuOverlay, came up empty on an MPC Live II with MPC OS 3.10.1.)
+    header = component([action("Mouse Down", "Toggle Switch", handle=MENU), action("Enter Pressed", "Toggle Switch", handle=MENU)], [
         focus_ring(HEAD_W, HEAD_H),
         label("caption", rect(30, 12, 600, 24), "Text", "Data",
               text_style(16, GREY, "left verticallyCentred", "SemiBold", "Upper Case"), "DJ Effects  ·  Modus"),
         label("value", rect(28, 34, HEAD_W - 360, 64), "Value", "Data",
               text_style(60, WHITE, "left verticallyCentred", "Black", "Upper Case")),
-        label("hint", rect(HEAD_W - 360, 0, 256, HEAD_H), "Text", "Data",
-              text_style(17, GREY, "right verticallyCentred"), "Tippen zum Wechseln")])
+        label("hint closed", rect(HEAD_W - 360, 0, 256, HEAD_H), "Text", "Data",
+              text_style(17, GREY, "right verticallyCentred"), "Tippen zum Wechseln", only=[CLOSED]),
+        label("hint open", rect(HEAD_W - 360, 0, 256, HEAD_H), "Text", "Data",
+              text_style(17, GREY, "right verticallyCentred"), "Tippen zum Schließen", only=[OPEN])])
     return O([("version", 2), ("importFiles", []), ("localComponentDefinitions", [
         O([("key", "modeHeader"), ("value", header)]),
         O([("key", "macroKnob"), ("value", macro)]),
         O([("key", "cardKnob"), ("value", card("knob overlay"))]),
-        O([("key", "cardKnobMenu"), ("value", card("menu overlay"))]),
         O([("key", "cardFader"), ("value", fader)]),
         O([("key", "knob overlay"), ("value", knob_overlay("Unipolar"))]),
         O([("key", "knob overlay bipolar"), ("value", knob_overlay("Bipolar"))]),
-        O([("key", "menu overlay"), ("value", menu_overlay())]),
-        O([("key", "mode menu"), ("value", menu_overlay(numbers=True))]),
     ])])
 
 
@@ -544,7 +579,12 @@ def instance(name, typ, param, r, only=None):
 def tab_components():
     C = [image("background", rect(0, 0, 1280, 628), "background.png")]
 
+    cx, cy = HEAD_X + HEAD_W - 24 - CHEV_R, HEAD_Y + HEAD_H / 2
+    for state, cond in (("down", CLOSED), ("up", OPEN)):
+        C.append(image("chevron %s" % state, rect(cx - CHEV_BOX / 2, cy - CHEV_BOX / 2, CHEV_BOX, CHEV_BOX),
+                       "chevron_%s.png" % state, only=[cond]))
     C.append(instance("Mode", "modeHeader", P_MODE, rect(HEAD_X, HEAD_Y, HEAD_W, HEAD_H)))
+    first_control = len(C)
 
     # the two side panels
     for side, x, just, colour in (("left", LEFT_X, "left", CYAN), ("right", RIGHT_X, "right", ORANGE)):
@@ -585,7 +625,7 @@ def tab_components():
                        m[5], when_mode(i)))
     beat_modes = [i for i, m in enumerate(MODES) if m[6]]
     for i in beat_modes:
-        C.append(instance("Beat", "cardKnobMenu", P_BEAT, rect(COL_X, CARD_Y[1], COL_W, CARD_H), only=when_mode(i)))
+        C.append(instance("Beat", "cardKnob", P_BEAT, rect(COL_X, CARD_Y[1], COL_W, CARD_H), only=when_mode(i)))
         C.append(label("beat name %d" % (i + 1), rect(COL_X + 114, CARD_Y[1] + 16, COL_W - 126, 30), "Text",
                        "Parameter %d" % P_MODE, text_style(16, GREY, "left verticallyCentred", "SemiBold", "Upper Case"),
                        MODES[i][6], when_mode(i)))
@@ -601,7 +641,44 @@ def tab_components():
                        "Kein Beat in diesem Modus",
                        ["RangedEnabling/%d/%d/%d/Parameter %d" % (a, b, NUM_MODES, P_MODE)]))
     C.append(instance("Volume", "cardFader", P_VOLUME, rect(COL_X, CARD_Y[2], COL_W, CARD_H)))
-    return C
+    for e in C[first_control:]:
+        add_condition(e, CLOSED)
+    return C + mode_picker()
+
+
+def add_condition(e, handle):
+    """Adds a visibility condition to an entry's bounds (upgrading them to version 2)."""
+    b = dict(e[3][1])
+    only = list(b.get("additionalInvalidatingHandles", [])) + [handle]
+    e[3] = ("bounds", bounds(b["bounds"], b["acceptsHWFocus"], b["showWhenDataModelInvalid"], b["whenVisible"], only))
+
+
+def mode_picker():
+    """A grid of eleven large mode buttons and a close button, shown instead of the controls."""
+    P = [image("picker background", rect(0, PICKER_TOP, 1280, 628 - PICKER_TOP), "background_menu.png", only=[OPEN])]
+    slots = [(TILE_X0 + (i % 4) * (TILE_W + TILE_GAP), TILE_Y0 + (i // 4) * (TILE_H + TILE_GAP)) for i in range(12)]
+    for i, m in enumerate(MODES):
+        x, y = slots[i]
+        data = O([("version", 2), ("onImage", "tile_on.png"), ("offImage", "tile_off.png"), ("buttonId", i),
+                  ("numButtonsInGroup", NUM_MODES), ("handleName", "Parameter %d" % P_MODE), ("gestureBehaviour", "Instant")])
+        P.append(entry("pick %d" % (i + 1), "Button", data, rect(x - TGLOW, y - TGLOW, TILE_W + 2 * TGLOW, TILE_H + 2 * TGLOW),
+                       focus="No", show="Hide", only=[OPEN]))
+    for i, m in enumerate(MODES):
+        x, y = slots[i]
+        P.append(label("pick %d number" % (i + 1), rect(x + 22, y + 14, 80, 28), "Text", "Parameter %d" % P_MODE,
+                       text_style(20, "ffb7b4bd", "left verticallyCentred", "SemiBold"), str(i + 1), only=[OPEN]))
+        P.append(label("pick %d name" % (i + 1), rect(x + 20, y + 44, TILE_W - 40, 56), "Text", "Parameter %d" % P_MODE,
+                       text_style(40, WHITE, "left verticallyCentred", "Black", "Upper Case"), m[0], only=[OPEN]))
+        P.append(label("pick %d sides" % (i + 1), rect(x + 22, y + 104, TILE_W - 44, 30), "Text", "Parameter %d" % P_MODE,
+                       text_style(18, "ffcfccd5", "left verticallyCentred"), "%s  ·  %s" % (m[1], m[3]), only=[OPEN]))
+    x, y = slots[11]
+    data = O([("version", 2), ("onImage", "tile_close.png"), ("offImage", "tile_close.png"), ("buttonId", 1),
+              ("numButtonsInGroup", 1), ("handleName", MENU), ("gestureBehaviour", "Instant")])
+    P.append(entry("close picker", "Button", data, rect(x - TGLOW, y - TGLOW, TILE_W + 2 * TGLOW, TILE_H + 2 * TGLOW),
+                   focus="No", show="Show", only=[OPEN]))
+    P.append(label("close picker text", rect(x, y + 84, TILE_W, 40), "Text", "Parameter %d" % P_MODE,
+                   text_style(24, "ffb7b4bd", "horizontallyCentred verticallyCentred", "SemiBold", "Upper Case"), "Schließen", only=[OPEN]))
+    return P
 
 
 def tui():
@@ -634,6 +711,11 @@ def main():
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     write_png(os.path.join(OUT, "background.png"), draw_background())
+    write_png(os.path.join(OUT, "background_menu.png"), draw_background(menu=True).rows()[PICKER_TOP:])   # below the headline
+    write_png(os.path.join(OUT, "chevron_down.png"), draw_chevron(False))
+    write_png(os.path.join(OUT, "chevron_up.png"), draw_chevron(True))
+    for kind in ("on", "off", "close"):
+        write_png(os.path.join(OUT, "tile_%s.png" % kind), draw_tile(kind))
     for side, k, col in (("left", 0, CYAN), ("right", 1, ORANGE)):
         write_png(os.path.join(OUT, "icons_%s.png" % side), strip([draw_icon(m[7][k], col) for m in MODES]))
         write_png(os.path.join(OUT, "ladder_%s.png" % side), strip(draw_ladder(side)))

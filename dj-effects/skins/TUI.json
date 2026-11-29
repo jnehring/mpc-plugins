@@ -13,16 +13,16 @@
               {
                 "version": 1,
                 "onAction": "Mouse Down",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "mode menu"
+                "handler": "Toggle Switch",
+                "handleName": "Local/2/modeMenu",
+                "additionalData": ""
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "mode menu"
+                "handler": "Toggle Switch",
+                "handleName": "Local/2/modeMenu",
+                "additionalData": ""
               }
             ],
             "backgroundData": {
@@ -147,7 +147,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "hint",
+                  "name": "hint closed",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -173,12 +173,52 @@
                   "map": []
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "872 0 256 104"
+                  "bounds": "872 0 256 104",
+                  "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "hint open",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 17.0
+                      },
+                      "colour": "ff8d8a92",
+                      "justification": "right verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Data",
+                    "text": "Tippen zum Schließen"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "872 0 256 104",
+                  "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
                 }
               }
             ]
@@ -311,145 +351,6 @@
                 "handler": "Show Overlay",
                 "handleName": "Data",
                 "additionalData": "knob overlay"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "19ffffff",
-                    "outlineColour": "ffd31145",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 1.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 272 112"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "knob",
-                  "type": "Knob",
-                  "data": {
-                    "version": 3,
-                    "knobType": "FilmStrip",
-                    "filmStrip": "knob_uni.png",
-                    "numFrames": 127,
-                    "invert": false,
-                    "dragOrientation": "Vertical",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "12 11 90 90"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "SemiBold",
-                        "height": 30.0
-                      },
-                      "colour": "fff2f0f5",
-                      "justification": "left verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Hide",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "114 50 146 44"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "cardKnobMenu",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Data",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "menu overlay"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "menu overlay"
               }
             ],
             "backgroundData": {
@@ -863,124 +764,6 @@
               }
             ]
           }
-        },
-        {
-          "key": "menu overlay",
-          "value": {
-            "version": 2,
-            "actions": [],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "ff1e1d1e",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "ff1e1d1e",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": true,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "overlay",
-                  "type": "MenuOverlay",
-                  "data": {
-                    "version": 1,
-                    "version": 1,
-                    "actions": [
-                      {
-                        "version": 1,
-                        "onAction": "Focus Lost",
-                        "handler": "Focus Lost",
-                        "handleName": "Focus Lost",
-                        "additionalData": ""
-                      }
-                    ],
-                    "withNumbers": false,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 1280 800"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "mode menu",
-          "value": {
-            "version": 2,
-            "actions": [],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "ff1e1d1e",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "ff1e1d1e",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": true,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "overlay",
-                  "type": "MenuOverlay",
-                  "data": {
-                    "version": 1,
-                    "version": 1,
-                    "actions": [
-                      {
-                        "version": 1,
-                        "onAction": "Focus Lost",
-                        "handler": "Focus Lost",
-                        "handleName": "Focus Lost",
-                        "additionalData": ""
-                      }
-                    ],
-                    "withNumbers": true,
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 1280 800"
-                }
-              }
-            ]
-          }
         }
       ]
     },
@@ -1053,6 +836,60 @@
               "version": 2,
               "componentData": {
                 "version": 1,
+                "name": "chevron down",
+                "type": "Image",
+                "data": {
+                  "version": 2,
+                  "imageType": "Regular",
+                  "colour": "0",
+                  "image": "chevron_down.png"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1164 30 76 76",
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "chevron up",
+                "type": "Image",
+                "data": {
+                  "version": 2,
+                  "imageType": "Regular",
+                  "colour": "0",
+                  "image": "chevron_up.png"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1164 30 76 76",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
                 "name": "Mode",
                 "type": "modeHeader",
                 "data": {
@@ -1108,12 +945,13 @@
                 "map": []
               },
               "bounds": {
-                "version": 1,
+                "version": 2,
                 "acceptsHWFocus": "No",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "44 150 280 26"
+                "bounds": "44 150 280 26",
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1152,7 +990,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/0/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1191,7 +1029,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/0/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1230,7 +1068,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/1/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1269,7 +1107,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/1/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1308,7 +1146,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1347,7 +1185,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1386,7 +1224,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/3/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/3/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1425,7 +1263,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/3/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/3/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1464,7 +1302,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/4/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/4/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1503,7 +1341,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/4/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/4/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1542,7 +1380,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1581,7 +1419,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1620,7 +1458,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1659,7 +1497,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1698,7 +1536,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/7/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/7/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1737,7 +1575,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/7/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/7/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1776,7 +1614,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/8/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/8/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1815,7 +1653,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/8/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/8/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1854,7 +1692,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/9/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/9/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1893,7 +1731,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/9/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/9/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1932,7 +1770,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/10/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/10/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1971,7 +1809,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "24 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/10/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/10/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -1994,12 +1832,13 @@
                 "map": []
               },
               "bounds": {
-                "version": 1,
+                "version": 2,
                 "acceptsHWFocus": "No",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "24 290 230 92"
+                "bounds": "24 290 230 92",
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2022,12 +1861,13 @@
                 "map": []
               },
               "bounds": {
-                "version": 1,
+                "version": 2,
                 "acceptsHWFocus": "No",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "24 430 245 22"
+                "bounds": "24 430 245 22",
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2060,12 +1900,13 @@
                 "map": []
               },
               "bounds": {
-                "version": 1,
+                "version": 2,
                 "acceptsHWFocus": "No",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "664 150 280 26"
+                "bounds": "664 150 280 26",
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2104,7 +1945,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/0/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2143,7 +1984,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/0/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2182,7 +2023,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/1/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2221,7 +2062,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/1/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2260,7 +2101,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2299,7 +2140,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2338,7 +2179,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/3/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/3/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2377,7 +2218,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/3/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/3/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2416,7 +2257,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/4/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/4/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2455,7 +2296,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/4/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/4/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2494,7 +2335,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2533,7 +2374,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2572,7 +2413,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2611,7 +2452,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2650,7 +2491,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/7/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/7/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2689,7 +2530,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/7/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/7/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2728,7 +2569,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/8/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/8/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2767,7 +2608,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/8/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/8/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2806,7 +2647,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/9/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/9/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2845,7 +2686,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/9/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/9/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2884,7 +2725,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 180 300 56",
-                "additionalInvalidatingHandles": ["IndexedEnabling/10/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/10/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2923,7 +2764,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "664 240 300 32",
-                "additionalInvalidatingHandles": ["IndexedEnabling/10/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/10/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2946,12 +2787,13 @@
                 "map": []
               },
               "bounds": {
-                "version": 1,
+                "version": 2,
                 "acceptsHWFocus": "No",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "734 290 230 92"
+                "bounds": "734 290 230 92",
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -2974,12 +2816,13 @@
                 "map": []
               },
               "bounds": {
-                "version": 1,
+                "version": 2,
                 "acceptsHWFocus": "No",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "719 430 245 22"
+                "bounds": "719 430 245 22",
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3012,12 +2855,13 @@
                 "map": []
               },
               "bounds": {
-                "version": 1,
+                "version": 2,
                 "acceptsHWFocus": "No",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "344 150 300 26"
+                "bounds": "344 150 300 26",
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3041,12 +2885,13 @@
                 ]
               },
               "bounds": {
-                "version": 1,
+                "version": 2,
                 "acceptsHWFocus": "Yes",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "350 174 288 288"
+                "bounds": "350 174 288 288",
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3084,7 +2929,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "344 462 300 64",
-                "additionalInvalidatingHandles": ["RangedEnabling/0/96/201/Parameter 1"]
+                "additionalInvalidatingHandles": ["RangedEnabling/0/96/201/Parameter 1", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3122,7 +2967,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "344 462 300 64",
-                "additionalInvalidatingHandles": ["RangedEnabling/97/103/201/Parameter 1"]
+                "additionalInvalidatingHandles": ["RangedEnabling/97/103/201/Parameter 1", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3160,7 +3005,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "344 462 300 64",
-                "additionalInvalidatingHandles": ["RangedEnabling/104/200/201/Parameter 1"]
+                "additionalInvalidatingHandles": ["RangedEnabling/104/200/201/Parameter 1", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3193,12 +3038,13 @@
                 "map": []
               },
               "bounds": {
-                "version": 1,
+                "version": 2,
                 "acceptsHWFocus": "No",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "344 528 300 26"
+                "bounds": "344 528 300 26",
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3222,12 +3068,13 @@
                 ]
               },
               "bounds": {
-                "version": 1,
+                "version": 2,
                 "acceptsHWFocus": "Yes",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "984 150 272 112"
+                "bounds": "984 150 272 112",
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3266,7 +3113,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 166 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/0/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3305,7 +3152,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 166 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/1/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3344,7 +3191,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 166 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3383,7 +3230,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 166 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/3/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/3/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3422,7 +3269,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 166 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/4/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/4/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3461,7 +3308,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 166 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3500,7 +3347,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 166 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3539,7 +3386,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 166 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/7/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/7/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3578,7 +3425,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 166 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/8/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/8/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3617,7 +3464,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 166 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/9/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/9/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3656,7 +3503,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 166 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/10/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/10/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3664,7 +3511,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Beat",
-                "type": "cardKnobMenu",
+                "type": "cardKnob",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -3686,7 +3533,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "984 282 272 112",
-                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3725,7 +3572,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 298 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/2/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3733,7 +3580,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Beat",
-                "type": "cardKnobMenu",
+                "type": "cardKnob",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -3755,7 +3602,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "984 282 272 112",
-                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3794,7 +3641,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 298 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/5/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3802,7 +3649,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Beat",
-                "type": "cardKnobMenu",
+                "type": "cardKnob",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -3824,7 +3671,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "984 282 272 112",
-                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3863,7 +3710,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1098 298 146 30",
-                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["IndexedEnabling/6/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3902,7 +3749,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1002 282 236 112",
-                "additionalInvalidatingHandles": ["RangedEnabling/0/1/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["RangedEnabling/0/1/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3941,7 +3788,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1002 282 236 112",
-                "additionalInvalidatingHandles": ["RangedEnabling/3/4/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["RangedEnabling/3/4/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -3980,7 +3827,7 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1002 282 236 112",
-                "additionalInvalidatingHandles": ["RangedEnabling/7/10/11/Parameter 2"]
+                "additionalInvalidatingHandles": ["RangedEnabling/7/10/11/Parameter 2", "IndexedEnabling/0/2/Local/2/modeMenu"]
               }
             },
             {
@@ -4004,12 +3851,1726 @@
                 ]
               },
               "bounds": {
-                "version": 1,
+                "version": 2,
                 "acceptsHWFocus": "Yes",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "984 414 272 112"
+                "bounds": "984 414 272 112",
+                "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "picker background",
+                "type": "Image",
+                "data": {
+                  "version": 2,
+                  "imageType": "Regular",
+                  "colour": "0",
+                  "image": "background_menu.png"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "0 128 1280 500",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 1",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "tile_on.png",
+                  "offImage": "tile_off.png",
+                  "buttonId": 0,
+                  "numButtonsInGroup": 11,
+                  "handleName": "Parameter 2",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "16 128 315 166",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 2",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "tile_on.png",
+                  "offImage": "tile_off.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 11,
+                  "handleName": "Parameter 2",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "327 128 315 166",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 3",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "tile_on.png",
+                  "offImage": "tile_off.png",
+                  "buttonId": 2,
+                  "numButtonsInGroup": 11,
+                  "handleName": "Parameter 2",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "638 128 315 166",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 4",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "tile_on.png",
+                  "offImage": "tile_off.png",
+                  "buttonId": 3,
+                  "numButtonsInGroup": 11,
+                  "handleName": "Parameter 2",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "949 128 315 166",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 5",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "tile_on.png",
+                  "offImage": "tile_off.png",
+                  "buttonId": 4,
+                  "numButtonsInGroup": 11,
+                  "handleName": "Parameter 2",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "16 290 315 166",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 6",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "tile_on.png",
+                  "offImage": "tile_off.png",
+                  "buttonId": 5,
+                  "numButtonsInGroup": 11,
+                  "handleName": "Parameter 2",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "327 290 315 166",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 7",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "tile_on.png",
+                  "offImage": "tile_off.png",
+                  "buttonId": 6,
+                  "numButtonsInGroup": 11,
+                  "handleName": "Parameter 2",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "638 290 315 166",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 8",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "tile_on.png",
+                  "offImage": "tile_off.png",
+                  "buttonId": 7,
+                  "numButtonsInGroup": 11,
+                  "handleName": "Parameter 2",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "949 290 315 166",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 9",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "tile_on.png",
+                  "offImage": "tile_off.png",
+                  "buttonId": 8,
+                  "numButtonsInGroup": 11,
+                  "handleName": "Parameter 2",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "16 452 315 166",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 10",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "tile_on.png",
+                  "offImage": "tile_off.png",
+                  "buttonId": 9,
+                  "numButtonsInGroup": 11,
+                  "handleName": "Parameter 2",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "327 452 315 166",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 11",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "tile_on.png",
+                  "offImage": "tile_off.png",
+                  "buttonId": 10,
+                  "numButtonsInGroup": 11,
+                  "handleName": "Parameter 2",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "638 452 315 166",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 1 number",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "SemiBold",
+                      "height": 20.0
+                    },
+                    "colour": "ffb7b4bd",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "1"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "46 150 80 28",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 1 name",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Black",
+                      "height": 40.0
+                    },
+                    "colour": "fff2f0f5",
+                    "justification": "left verticallyCentred",
+                    "case": "Upper Case"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "DJ Filter"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "44 180 259 56",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 1 sides",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 18.0
+                    },
+                    "colour": "ffcfccd5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Lowpass  ·  Highpass"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "46 240 255 30",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 2 number",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "SemiBold",
+                      "height": 20.0
+                    },
+                    "colour": "ffb7b4bd",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "2"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "357 150 80 28",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 2 name",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Black",
+                      "height": 40.0
+                    },
+                    "colour": "fff2f0f5",
+                    "justification": "left verticallyCentred",
+                    "case": "Upper Case"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Space"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "355 180 259 56",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 2 sides",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 18.0
+                    },
+                    "colour": "ffcfccd5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Dark Room  ·  Bright Room"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "357 240 255 30",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 3 number",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "SemiBold",
+                      "height": 20.0
+                    },
+                    "colour": "ffb7b4bd",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "3"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "668 150 80 28",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 3 name",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Black",
+                      "height": 40.0
+                    },
+                    "colour": "fff2f0f5",
+                    "justification": "left verticallyCentred",
+                    "case": "Upper Case"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Dub Echo"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "666 180 259 56",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 3 sides",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 18.0
+                    },
+                    "colour": "ffcfccd5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Dark Echo  ·  Thin Echo"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "668 240 255 30",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 4 number",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "SemiBold",
+                      "height": 20.0
+                    },
+                    "colour": "ffb7b4bd",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "4"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "979 150 80 28",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 4 name",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Black",
+                      "height": 40.0
+                    },
+                    "colour": "fff2f0f5",
+                    "justification": "left verticallyCentred",
+                    "case": "Upper Case"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Noise"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "977 180 259 56",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 4 sides",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 18.0
+                    },
+                    "colour": "ffcfccd5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Sink  ·  Riser"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "979 240 255 30",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 5 number",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "SemiBold",
+                      "height": 20.0
+                    },
+                    "colour": "ffb7b4bd",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "5"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "46 312 80 28",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 5 name",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Black",
+                      "height": 40.0
+                    },
+                    "colour": "fff2f0f5",
+                    "justification": "left verticallyCentred",
+                    "case": "Upper Case"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Crush"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "44 342 259 56",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 5 sides",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 18.0
+                    },
+                    "colour": "ffcfccd5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Rate  ·  Bits"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "46 402 255 30",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 6 number",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "SemiBold",
+                      "height": 20.0
+                    },
+                    "colour": "ffb7b4bd",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "6"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "357 312 80 28",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 6 name",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Black",
+                      "height": 40.0
+                    },
+                    "colour": "fff2f0f5",
+                    "justification": "left verticallyCentred",
+                    "case": "Upper Case"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Gate"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "355 342 259 56",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 6 sides",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 18.0
+                    },
+                    "colour": "ffcfccd5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Tremolo  ·  Chop"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "357 402 255 30",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 7 number",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "SemiBold",
+                      "height": 20.0
+                    },
+                    "colour": "ffb7b4bd",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "7"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "668 312 80 28",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 7 name",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Black",
+                      "height": 40.0
+                    },
+                    "colour": "fff2f0f5",
+                    "justification": "left verticallyCentred",
+                    "case": "Upper Case"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Roll"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "666 342 259 56",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 7 sides",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 18.0
+                    },
+                    "colour": "ffcfccd5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Dark Roll  ·  Bright Roll"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "668 402 255 30",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 8 number",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "SemiBold",
+                      "height": 20.0
+                    },
+                    "colour": "ffb7b4bd",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "8"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "979 312 80 28",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 8 name",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Black",
+                      "height": 40.0
+                    },
+                    "colour": "fff2f0f5",
+                    "justification": "left verticallyCentred",
+                    "case": "Upper Case"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Jet"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "977 342 259 56",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 8 sides",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 18.0
+                    },
+                    "colour": "ffcfccd5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Hollow  ·  Jet"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "979 402 255 30",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 9 number",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "SemiBold",
+                      "height": 20.0
+                    },
+                    "colour": "ffb7b4bd",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "9"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "46 474 80 28",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 9 name",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Black",
+                      "height": 40.0
+                    },
+                    "colour": "fff2f0f5",
+                    "justification": "left verticallyCentred",
+                    "case": "Upper Case"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Barber"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "44 504 259 56",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 9 sides",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 18.0
+                    },
+                    "colour": "ffcfccd5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Falling  ·  Rising"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "46 564 255 30",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 10 number",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "SemiBold",
+                      "height": 20.0
+                    },
+                    "colour": "ffb7b4bd",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "10"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "357 474 80 28",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 10 name",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Black",
+                      "height": 40.0
+                    },
+                    "colour": "fff2f0f5",
+                    "justification": "left verticallyCentred",
+                    "case": "Upper Case"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Wash Out"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "355 504 259 56",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 10 sides",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 18.0
+                    },
+                    "colour": "ffcfccd5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Dark Wash  ·  Bright Wash"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "357 564 255 30",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 11 number",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "SemiBold",
+                      "height": 20.0
+                    },
+                    "colour": "ffb7b4bd",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "11"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "668 474 80 28",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 11 name",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Black",
+                      "height": 40.0
+                    },
+                    "colour": "fff2f0f5",
+                    "justification": "left verticallyCentred",
+                    "case": "Upper Case"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Tape Stop"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "666 504 259 56",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "pick 11 sides",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 18.0
+                    },
+                    "colour": "ffcfccd5",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Tape Stop  ·  Wow"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "668 564 255 30",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "close picker",
+                "type": "Button",
+                "data": {
+                  "version": 2,
+                  "onImage": "tile_close.png",
+                  "offImage": "tile_close.png",
+                  "buttonId": 1,
+                  "numButtonsInGroup": 1,
+                  "handleName": "Local/2/modeMenu",
+                  "gestureBehaviour": "Instant"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "949 452 315 166",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "close picker text",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "SemiBold",
+                      "height": 24.0
+                    },
+                    "colour": "ffb7b4bd",
+                    "justification": "horizontallyCentred verticallyCentred",
+                    "case": "Upper Case"
+                  },
+                  "type": "Text",
+                  "handleName": "Parameter 2",
+                  "text": "Schließen"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "957 544 299 40",
+                "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Local/2/modeMenu"]
               }
             }
           ]
