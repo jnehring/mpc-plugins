@@ -7,6 +7,7 @@ Open-source plugins for Akai MPC standalone hardware (MPC Live, Live II, One, X,
 | Plugin | Type | What it does |
 | --- | --- | --- |
 | [DJ Effects](dj-effects/) | Insert effect | One Macro knob in the style of the one-knob effects on DJ mixers. The centre is off, and turning the knob either way takes the effect from subtle to extreme. Eleven modes: DJ Filter, Space, Dub Echo, Noise, Crush, Gate, Roll, Jet, Barber Pole, Wash Out, Tape Stop. Echo, gate and roll follow the MPC's tempo. |
+| [Echo Line](echo-line/) | Insert effect | A delay whose time is one line from 1 ms to 10 s, with the note values of the current tempo marked on it. Six machines (Digital, Tape, BBD, Lo-Fi, Reverse, Shimmer), Insert or Send on one track, Freeze, Throw and Tap, and a LOOP page that captures a short piece, freezes it and reshapes it with Pitch, Speed, Voices, Length and Position. |
 
 Each plugin has its own folder with its own README (parameters, modes, design notes) and tests.
 
@@ -49,6 +50,7 @@ The result:
 ```
 mpc-plugins/
   dj-effects/               a plugin: plugin.json, src/, tests/, skins/, spec/
+  echo-line/                another plugin, the same layout
   mpc-plugin-builder-sdk/   the SDK (separate repository, ignored here)
   mpc-vst-plugins/          optional: open-mpc's tools for local releases (separate repository, ignored here)
 ```
@@ -73,7 +75,7 @@ tests/run.sh
 - `host_sim` is the SDK's MPC host simulator. It loads the native build, renders audio through it and checks state, parameters, stability and CPU use.
 - `tests/run.sh` runs the plugin's own measurements and writes WAV files to listen to into `build/tests/`.
 
-DJ Effects' touch-screen skin in `dj-effects/skins/` is generated. After you change `dj-effects/tools/make_skin.py`, run `python3 tools/make_skin.py` from `dj-effects/` (it needs `numpy`) and commit the result. The release build uses the committed `skins/` folder as it is.
+The touch-screen skins in `dj-effects/skins/` and `echo-line/skins/` are generated. After you change a plugin's `tools/make_skin.py`, run `python3 tools/make_skin.py` from that plugin's folder (it needs `numpy`) and commit the result. The release build uses the committed `skins/` folder as it is.
 
 ### Try it on your MPC over the network
 
@@ -91,7 +93,7 @@ python3 tools/mpc_remote.py <mpc-ip> restart
 
 ## Releasing
 
-Releases go out through GitHub Actions with [open-mpc](https://open-mpc.github.io/workflow.html)'s reusable release workflow, which also makes them ready for the open-mpc catalog. The workflow for DJ Effects is [.github/workflows/release-dj-effects.yml](.github/workflows/release-dj-effects.yml).
+Releases go out through GitHub Actions with [open-mpc](https://open-mpc.github.io/workflow.html)'s reusable release workflow, which also makes them ready for the open-mpc catalog. Each plugin has its own workflow: [.github/workflows/release-dj-effects.yml](.github/workflows/release-dj-effects.yml) for DJ Effects and [.github/workflows/release-echo-line.yml](.github/workflows/release-echo-line.yml) for Echo Line. The steps below use DJ Effects as the example; for Echo Line read `echo-line` and "Release Echo Line".
 
 ### Versions
 
