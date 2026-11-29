@@ -1,7 +1,7 @@
 // Boom 808 - an MPC instrument plugin by Jan Nehring
 //
 // A monophonic synthesizer for modern 808 basses (spec/concept-note.md). Twelve Types,
-// eight knobs, slides from overlapping notes, a built-in duck for the kick.
+// eight knobs, slides from overlapping notes.
 //
 // Signal flow (one voice, last note wins)
 //
@@ -11,7 +11,7 @@
 //    punch,                                                                                       +--> amp env
 //    bend)  --> clean sine (Sub) --------------------------------------------------------------+     |
 //                                                                                                     v
-//                                                       click --> (+) --> Duck --> Volume --> Limiter --> out L/R
+//                                                       click --> (+) --> Volume --> Limiter --> out L/R
 //
 //   * Pitch runs in semitones at a control rate of one update per 16 samples; the phase
 //     increment is interpolated in between. Glide is linear in semitones (exponential in Hz).
@@ -19,8 +19,6 @@
 //   * A new note (not a slide) resets the phase so every hit has the same punch. If the
 //     previous note still sounds it is faded out over 3 ms first.
 //   * Choosing a Type loads seven knob values (types.h) and crossfades the character over 30 ms.
-//   * Duck lowers the 808 for the kick: on every quarter note (Beat, needs the MPC playing)
-//     or on a MIDI note on this track (Note, default C0; that note makes no sound).
 
 #include "mpc_plugin.h"
 #include "dsp/biquad.h"
@@ -59,15 +57,10 @@ enum ParamIndex
     kOctave,       // octaves
     kVelocity,     // %, how much velocity changes level and drive
     kSub,          // %, clean sine under the driven signal
-    kDuckSource,   // Off / Beat / Note
-    kDuckDepth,    // %
-    kDuckTime,     // ms, recovery time
-    kDuckNote,     // MIDI note that triggers the duck (Source = Note)
     kNumParams
 };
 
 enum GlideMode { kGlideLegato = 0, kGlideAlways, kGlideOff };
-enum DuckSource { kDuckOff = 0, kDuckBeat, kDuckNoteSrc };
 
 // Glide Sync choices and their length in quarter notes.
 const char* const kSyncNames[] = {"Off", "1/64", "1/32T", "1/32", "1/16T", "1/16", "1/8T", "1/8", "1/4T", "1/4"};
@@ -81,13 +74,9 @@ constexpr float kTypeFadeS    = 0.030f;
 constexpr float kKillS        = 0.003f;   // fade-out before a re-strike
 constexpr float kAttackS      = 0.0015f;
 constexpr float kClickS       = 0.006f;
-constexpr float kDuckAttackS  = 0.002f;
-constexpr float kDuckHoldS    = 0.008f;
 constexpr float kLimitThresh  = 0.891f;   // -1 dBFS
 constexpr float kDrivenLevel  = 0.6f;
 constexpr float kSubLevel     = 0.55f;
-
-const char* const kNoteNames[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
 
 } // namespace
 
@@ -117,18 +106,13 @@ public:
         addParam(mpc::intParam("octave", "Octave", -2, 2, 0, ""));
         addParam(mpc::floatParam("velocity", "Velocity", 0.0f, 100.0f, 50.0f, "%", 0));
         addParam(mpc::floatParam("sub", "Sub", 0.0f, 100.0f, d.sub, "%", 0));
-        addParam(mpc::choiceParam("duck_source", "Duck Source", {"Off", "Beat", "Note"}, kDuckOff));
-        addParam(mpc::floatParam("duck_depth", "Duck Depth", 0.0f, 100.0f, 60.0f, "%", 0));
-        addParam(mpc::logParam("duck_time", "Duck Time", 20.0f, 500.0f, 120.0f, "", 0));
-        addParam(mpc::intParam("duck_note", "Duck Note", 0, 127, 24, ""));
 
         // One built-in program per Type (the MPC's preset list). Plain values in parameter order.
         for (int i = 0; i < kNumTypes; ++i)
         {
             const boom::Preset& p = kTypes[i].preset;
             addProgram(kTypes[i].name, {0.0f, (float)i, p.drive, p.toneHz, p.punch, p.click, p.decayS, p.glideMs,
-                                        0.0f, (float)kGlideLegato, 0.0f, 12.0f, 60.0f, 0.0f, 50.0f, p.sub,
-                                        (float)kDuckOff, 60.0f, 120.0f, 24.0f});
+                                        0.0f, (float)kGlideLegato, 0.0f, 12.0f, 60.0f, 0.0f, 50.0f, p.sub});
         }
     }
 
@@ -162,7 +146,6 @@ public:
         pitch_ = glideTarget_ = 36.0f; glideRate_ = 0.0f; punchEnv_ = 0.0f;
         bend_ = bendTarget_ = 0.0f;
         clickPos_ = clickLen_ = 0; clickPhase_ = 0.0f;
-        duckEnv_ = 0.0f; duckStage_ = 0; duckCount_ = 0; lastBeat_ = -1.0e9;
         dcX1_ = dcY1_ = 0.0f; limEnv_ = 0.0f;
         aa1_.reset(); aa2_.reset(); toneF_.reset();
         drive_.snap(get(kDrive) * 0.01f);
@@ -187,15 +170,8 @@ public:
         decayHold_ = get(kDecay) >= boom::kDecayHoldFrom;
         decayCoef_ = decayHold_ ? 1.0f : std::exp(-4.0f / (get(kDecay) * sr_));
         releaseCoef_ = std::exp(-4.0f / (get(kRelease) * 0.001f * sr_));
-        duckSource_ = getInt(kDuckSource);
-        duckDepth_ = get(kDuckDepth) * 0.01f;
-        duckDecay_ = std::exp(-3.0f / (get(kDuckTime) * 0.001f * sr_));
         velAmount_ = get(kVelocity) * 0.01f;
         clickAmount_ = get(kClick) * 0.014f;
-
-        const bool beatDuck = duckSource_ == kDuckBeat && ctx.transport.playing && ctx.transport.ppqValid;
-        const double ppqPerFrame = safeBpm(bpm_) / 60.0 / (double)sr_;
-        if (!beatDuck) lastBeat_ = -1.0e9;
 
         const int n = ctx.numFrames;
         const int numCh = mpc::clamp(ctx.numOutputs, 0, 2);
@@ -203,11 +179,6 @@ public:
         for (int i = 0; i < n; ++i)
         {
             while (ev < ctx.numMidiEvents && ctx.midi[ev].sampleOffset <= i) handleMidi(ctx.midi[ev++]);
-            if (beatDuck)
-            {
-                const double beat = std::floor(ctx.transport.ppqPos + ppqPerFrame * (double)i + 1.0e-7);
-                if (beat != lastBeat_) { lastBeat_ = beat; triggerDuck(); }
-            }
             const float y = renderSample();
             if (numCh > 0) ctx.outputs[0][i] = y;
             if (numCh > 1) ctx.outputs[1][i] = y;
@@ -235,7 +206,6 @@ public:
                 std::snprintf(buf, sizeof(buf), "%d ms", (int)std::lround(v));
                 break;
             case kRelease:
-            case kDuckTime:
                 if (v < 1000.0f) std::snprintf(buf, sizeof(buf), "%d ms", (int)std::lround(v));
                 else std::snprintf(buf, sizeof(buf), "%.2f s", (double)v * 0.001);
                 break;
@@ -247,12 +217,6 @@ public:
                 std::snprintf(buf, sizeof(buf), "%+d", (int)std::lround(v));
                 if (std::lround(v) == 0) std::snprintf(buf, sizeof(buf), "0");
                 break;
-            case kDuckNote:
-            {
-                const int note = mpc::clamp((int)std::lround(v), 0, 127);
-                std::snprintf(buf, sizeof(buf), "%s%d", kNoteNames[note % 12], note / 12 - 2);   // MPC: 36 = C1
-                break;
-            }
             default:
                 return false;
         }
@@ -311,8 +275,6 @@ private:
 
     void noteOn(int note, float vel)
     {
-        if (duckSource_ == kDuckNoteSrc && note == getInt(kDuckNote)) { triggerDuck(); return; }
-
         const bool legato = held_ > 0 && stage_ != kStIdle;
         removeHeld(note);
         if (held_ < kMaxHeld) heldNotes_[held_++] = note;
@@ -338,7 +300,6 @@ private:
 
     void noteOff(int note)
     {
-        if (duckSource_ == kDuckNoteSrc && note == getInt(kDuckNote)) return;
         const bool wasTop = held_ > 0 && heldNotes_[held_ - 1] == note;
         removeHeld(note);
         if (!wasTop || stage_ == kStIdle) return;
@@ -405,8 +366,6 @@ private:
         ctrlCount_ = 0; snapInc_ = true;
         if (pendingGlideNote_ >= 0) { glideTo((float)pendingGlideNote_, pendingGlideS_); pendingGlideNote_ = -1; }
     }
-
-    void triggerDuck() { duckStage_ = 1; duckCount_ = 0; }
 
     // ---- control rate --------------------------------------------------------------------------
     void control()
@@ -539,13 +498,6 @@ private:
             ++clickPos_;
         }
 
-        // duck
-        if (duckStage_ == 1) { duckEnv_ += 1.0f / (kDuckAttackS * sr_); if (duckEnv_ >= 1.0f) { duckEnv_ = 1.0f; duckStage_ = 2; duckCount_ = 0; } }
-        else if (duckStage_ == 2) { if (++duckCount_ >= (int)(kDuckHoldS * sr_)) duckStage_ = 3; }
-        else if (duckStage_ == 3) { duckEnv_ *= duckDecay_; if (duckEnv_ < 1.0e-4f) { duckEnv_ = 0.0f; duckStage_ = 0; } }
-        if (duckSource_ == kDuckOff) { duckEnv_ = 0.0f; duckStage_ = 0; }
-        out *= 1.0f - duckDepth_ * duckEnv_;
-
         // volume and limiter
         out *= vol;
         const float a = std::fabs(out);
@@ -583,9 +535,6 @@ private:
     float clickPhase_ = 0.0f, clickAmount_ = 0.28f, ratio2_ = 1.0f;
     WhiteNoise noise_;
 
-    int duckSource_ = kDuckOff, duckStage_ = 0, duckCount_ = 0;
-    float duckEnv_ = 0.0f, duckDepth_ = 0.6f, duckDecay_ = 0.999f;
-    double lastBeat_ = -1.0e9;
 
     Smoother drive_, sub_, tone_, volume_;
     Biquad toneF_, aa1_, aa2_;

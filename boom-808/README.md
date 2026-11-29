@@ -13,7 +13,7 @@ One voice, last note wins:
 - **Sub:** a clean sine of the same pitch runs beside the driven signal, so the fundamental stays when the drive is high.
 - **Tone:** a lowpass after the drive.
 - **Amplitude:** 1.5 ms attack, then Decay while the note is held (or Hold: no fade), then Release after note off.
-- **Duck**, **Volume**, and a limiter at −1 dBFS that keeps the plugin below full scale whatever the settings.
+- **Volume**, and a limiter at −1 dBFS that keeps the plugin below full scale whatever the settings.
 
 Playing:
 
@@ -25,7 +25,7 @@ Playing:
 
 ## The Types
 
-Choosing a Type loads its values for Drive, Tone, Punch, Click, Decay, Glide and Sub, and crossfades the character over 30 ms. Tune, Volume and everything on the MORE and DUCK pages stay. A loaded project or preset keeps its own knob values.
+Choosing a Type loads its values for Drive, Tone, Punch, Click, Decay, Glide and Sub, and crossfades the character over 30 ms. Tune, Volume and the MORE page stay. A loaded project or preset keeps its own knob values.
 
 | # | Type | Character | Drive | Tone | Punch | Click | Decay | Glide | Sub |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -43,15 +43,6 @@ Choosing a Type loads its values for Drive, Tone, Punch, Click, Decay, Glide and
 | 12 | Crushed | five-step bitcrush | 50 % | 7.0 kHz | 40 % | 25 % | Hold | 70 ms | 50 % |
 
 The same twelve sounds are the plugin's built-in programs (the MPC's preset list).
-
-## Duck
-
-An instrument on the MPC hears neither the kick's audio nor the MIDI of other tracks, so the duck has two sources:
-
-- **Beat:** on every quarter note of the MPC's song position. Only while the MPC plays.
-- **Note:** on a MIDI note on the 808's own track (default C0, MIDI 24). That note makes no sound. Copy the kick's notes onto the 808 track and move them to C0.
-
-Depth sets how far the 808 drops (100 % = silent), Time how long it takes to come back (20–500 ms). The drop takes 2 ms and holds for 8 ms.
 
 ## Parameters
 
@@ -73,22 +64,19 @@ Depth sets how far the 808 drops (100 % = silent), Time how long it takes to com
 | 13 | Octave | −2 … +2, 0 | MORE, VOICE 1 |
 | 14 | Velocity | 0 … 100 %, 50 | MORE, VOICE 2 |
 | 15 | Sub | 0 … 100 % | MORE, VOICE 3 |
-| 16 | Duck Source | Off, Beat, Note; Off | DUCK 1 |
-| 17 | Duck Depth | 0 … 100 %, 60 | DUCK 2 |
-| 18 | Duck Time | 20 … 500 ms, 120 | DUCK 3 |
-| 19 | Duck Note | C-2 … G8, C0 | DUCK 4 |
 
 Values without a default come from the Type. The parameter order, ids and the order of the Types are fixed: projects save them. New parameters are only ever appended.
 
 ## Touch screen
 
-Three pages on the function keys, all text in English and no help texts on screen:
+Two pages on the function keys, all text in English and no help texts on screen:
 
 - **BOOM:** the Type in large letters with a picture of its first 150 ms. One tap on the name replaces the knobs with twelve Type tiles. Tap a tile to choose (the grid stays open, so you can play and compare), tap the name again to go back. Below: the rows SOUND and PLAY.
 - **MORE:** SLIDE (Glide Mode as three buttons, Glide Sync, Bend Range, Release) and VOICE (Octave, Velocity, Sub).
-- **DUCK:** Source as three buttons, Depth, Time, and Note while Source is Note.
 
-Each row is one Q-Link group: the top row of knobs turns the first row on screen, the second row of knobs the second. Double-tap a knob for the large editor.
+Each row is one Q-Link group: the top row of knobs turns the first row on screen, the second row of knobs the second. Double-tap a knob for the large editor. Names and values are set large (26 and 36 px on the 1280-pixel screen) so they read from playing distance.
+
+`tools/preview_skin.html` shows an approximate render of the skin in a browser (`python3 -m http.server 8000` in this folder, then `http://localhost:8000/tools/preview_skin.html`, `?tab=2` for MORE, `?menu=1` for the Type tiles).
 
 The skin is hand-written: `tools/make_skin.py` draws every image (the Type pictures come from the same sketch of the synthesis as the mockup) and writes `skins/TUI.json` and `skins/Q-Links.json`. The knob and fader film strips are the SDK's UI kit rendered in the Boom 808 amber. After changing the script:
 
@@ -111,7 +99,7 @@ tests/run.sh
 
 - `build.py` compiles the native test library plus the arm32 (MPC Live II and other 32-bit MPCs) and arm64 libraries, copies the skin from `skins/`, and validates the output folder `build/Jan Nehring - VST - Boom 808/`.
 - `host_sim` plays notes with default settings and checks block sizes, parameter sweeps, the state round trip, all-notes-off, levels and timing.
-- `tests/run.sh` checks every Type (level, no clipping, finite), pitch with Tune and Octave, the punch sweep, slides up and back without a new attack, the three Glide Modes, Glide Sync, pitch bend, that a Type change loads its knobs and a loaded project keeps its own, Hold, Pluck's decay and the release, both duck sources, the limiter with everything at maximum, identical output for blocks of 32 and 512 frames, and fast knob and Type changes while playing. It writes a two-bar 808 line with slides for every Type to `build/tests/type_NN_<Type>.wav`.
+- `tests/run.sh` checks every Type (level, no clipping, finite), pitch with Tune and Octave, the punch sweep, slides up and back without a new attack, the three Glide Modes, Glide Sync, pitch bend, that a Type change loads its knobs and a loaded project keeps its own, Hold, Pluck's decay and the release, the limiter with everything at maximum, identical output for blocks of 32 and 512 frames, and fast knob and Type changes while playing. It writes a two-bar 808 line with slides for every Type to `build/tests/type_NN_<Type>.wav`.
 
 ## CPU
 

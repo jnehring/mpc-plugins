@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Generates Boom 808's hand-written MPC skin into ../skins/ (TUI.json, Q-Links.json, PNGs).
 
-The design is spec/ui-mockup.html. Three pages on the function keys:
+The design is spec/ui-mockup.html. Two pages on the function keys:
 
   BOOM  a large Type name (tap: a grid of the twelve Types), a picture of the Type's first
         150 ms, and two rows of four controls: SOUND (Drive, Tone, Punch, Click) and
         PLAY (Decay, Glide, Tune, Volume)
   MORE  SLIDE (Glide Mode, Glide Sync, Bend Range, Release) and VOICE (Octave, Velocity, Sub)
-  DUCK  Source, Depth, Time and Note (Note only while Source = Note)
 
 Each row is one Q-Link group (rows, top row first). The build (tools/build.py of the SDK) copies
 skins/ verbatim.
@@ -36,7 +35,7 @@ SDK = os.environ.get("MPC_SDK", os.path.join(os.path.dirname(PROJECT), "mpc-plug
 
 # Parameter indices (fixed forever, see src/Boom808.cpp).
 (P_VOLUME, P_TYPE, P_DRIVE, P_TONE, P_PUNCH, P_CLICK, P_DECAY, P_GLIDE, P_TUNE, P_GLIDE_MODE, P_GLIDE_SYNC,
- P_BEND, P_RELEASE, P_OCTAVE, P_VELOCITY, P_SUB, P_DUCK_SOURCE, P_DUCK_DEPTH, P_DUCK_TIME, P_DUCK_NOTE) = range(20)
+ P_BEND, P_RELEASE, P_OCTAVE, P_VELOCITY, P_SUB) = range(16)
 
 # The Types (src/boom/types.h): name, curve, h2, wave2, mix2, detune, punch scale, click Hz,
 # and the preset (drive %, tone Hz, punch %, click %, decay s, glide ms, sub %).
@@ -57,7 +56,6 @@ TYPES = [
 NUM_TYPES = len(TYPES)
 GLIDE_MODES = ["Legato", "Always", "Off"]
 SYNCS = ["Off", "1/64", "1/32T", "1/32", "1/16T", "1/16", "1/8T", "1/8", "1/4T", "1/4"]
-SOURCES = ["Off", "Beat", "Note"]
 
 # Colours
 AMBER, AMBER_DARK, AMBER_LIGHT = (0xFF, 0xAE, 0x2B), (0xE8, 0x90, 0x1A), (0xFF, 0xD2, 0x7F)
@@ -67,13 +65,12 @@ WHITE, GREY, DIM, DARKTEXT = "ffefebe5", "ff9b958b", "ff6f6a62", "ff1a1205"
 # ---- layout (tab coordinates, 1280 x 628) -------------------------------------------------
 HEAD_X, HEAD_Y, HEAD_W, HEAD_H = 24, 16, 760, 180     # Type name; a tap opens the Type grid
 WAVE_X, WAVE_Y, WAVE_W, WAVE_H = 800, 16, 456, 180
-ROW_X, ROW_W, ROW_H, ROW_LABEL_W = 24, 1232, 192, 72
-CELL_W = (ROW_W - ROW_LABEL_W) // 4                     # 290
+ROW_X, ROW_W, ROW_H, ROW_LABEL_W = 24, 1232, 192, 108
+CELL_W = (ROW_W - ROW_LABEL_W) // 4                     # 281
 BOOM_ROWS = [212, 420]
 MORE_ROWS = [36, 248]
-DUCK_ROWS = [36]
 KNOB = 90
-SEG_W, SEG_H, SEG_GAP = 80, 56, 6
+SEG_W, SEG_H, SEG_GAP = 88, 60, 5
 MENU = "Local/2/typeMenu"           # UI-only switch: 0 = controls, 1 = Type grid
 OPEN, CLOSED = "IndexedEnabling/1/2/" + MENU, "IndexedEnabling/0/2/" + MENU
 GRID_Y, GRID_GAP = 212, 12
@@ -250,7 +247,7 @@ def draw_background(page, menu=False):
         if not menu:
             for y in BOOM_ROWS:
                 draw_row(im, y)
-    for y in {"more": MORE_ROWS, "duck": DUCK_ROWS}.get(page, []):
+    for y in {"more": MORE_ROWS}.get(page, []):
         draw_row(im, y)
     return im
 
@@ -420,7 +417,7 @@ def opens(overlay):
             action("Enter Pressed", "Show Overlay", overlay)]
 
 
-def value_label(r, height=27):
+def value_label(r, height=36):
     return label("value", r, "Value", "Data", text_style(height, WHITE, "horizontallyCentred verticallyCentred", "Bold"))
 
 
@@ -430,11 +427,11 @@ def definitions():
         return component(opens(overlay), [
             focus_ring(cw, ch),
             film_knob(film, 127, (cw - KNOB) / 2, 50, KNOB, KNOB),
-            value_label(rect(8, 146, cw - 16, 36))])
+            value_label(rect(8, 142, cw - 16, 44))])
     fader = component(opens("knob overlay"), [
         focus_ring(cw, ch),
         film_knob("fader_h_uni.png", 127, (cw - 248) / 2, 84, 248, 36, horizontal=True),
-        value_label(rect(8, 132, cw - 16, 40))])
+        value_label(rect(8, 130, cw - 16, 44))])
     header = component([action("Mouse Down", "Toggle Switch", handle=MENU), action("Enter Pressed", "Toggle Switch", handle=MENU)], [
         focus_ring(HEAD_W, HEAD_H),
         label("value", rect(16, 0, HEAD_W - 16 - CHEV - 24, HEAD_H), "Value", "Data",
@@ -469,15 +466,15 @@ def cell_x(c):
 def row(title, y, cells):
     """cells: up to four (caption, kind, param[, only]) with kind knob / bi / fader / seg:<choices>."""
     C = [text("row %s" % title, rect(ROW_X, y, ROW_LABEL_W, ROW_H), title,
-              text_style(15, DIM, "horizontallyCentred verticallyCentred", "Bold", "Upper Case"))]
+              text_style(24, GREY, "horizontallyCentred verticallyCentred", "Bold", "Upper Case"))]
     for c, cell in enumerate(cells):
         if cell is None:
             continue
         caption, kind, param = cell[:3]
         only = cell[3] if len(cell) > 3 else None
         x = cell_x(c)
-        C.append(text("%s caption" % caption, rect(x, y + 12, CELL_W, 30), caption,
-                      text_style(16, GREY, "horizontallyCentred verticallyCentred", "SemiBold", "Upper Case"), only))
+        C.append(text("%s caption" % caption, rect(x, y + 8, CELL_W, 40), caption,
+                      text_style(26, "ffc9c3b9", "horizontallyCentred verticallyCentred", "SemiBold", "Upper Case"), only))
         r = rect(x, y, CELL_W, ROW_H)
         if kind == "knob":
             C.append(instance(caption, "cellKnob", param, r, only))
@@ -502,12 +499,12 @@ def row(title, y, cells):
                 r_seg = rect(sx + i * (SEG_W + SEG_GAP), sy, SEG_W, SEG_H)
                 lit = ["IndexedEnabling/%d/%d/Parameter %d" % (i, n, param)]
                 C.append(text("%s %s on" % (caption, ch), r_seg, ch,
-                              text_style(17, DARKTEXT, "horizontallyCentred verticallyCentred", "Bold"), lit + (only or [])))
+                              text_style(23, DARKTEXT, "horizontallyCentred verticallyCentred", "Bold"), lit + (only or [])))
                 for a, b in ((0, i - 1), (i + 1, n - 1)):
                     if a <= b:
                         unlit = ["RangedEnabling/%d/%d/%d/Parameter %d" % (a, b, n, param)]
                         C.append(text("%s %s off %d" % (caption, ch, a), r_seg, ch,
-                                      text_style(17, "ffb5afa5", "horizontallyCentred verticallyCentred", "Bold"), unlit + (only or [])))
+                                      text_style(23, "ffb5afa5", "horizontallyCentred verticallyCentred", "Bold"), unlit + (only or [])))
     return C
 
 
@@ -536,7 +533,7 @@ def boom_tab():
     for i, ty in enumerate(TYPES):
         x, y = ROW_X + (i % 4) * (TILE_W + GRID_GAP), GRID_Y + (i // 4) * (TILE_H + GRID_GAP)
         C.append(text("pick %s name" % ty[0], rect(x + 18, y + 8, TILE_W - 36, 46), ty[0],
-                      text_style(32, WHITE, "left verticallyCentred", "Black", "Upper Case"), [OPEN]))
+                      text_style(38, WHITE, "left verticallyCentred", "Black", "Upper Case"), [OPEN]))
     return C
 
 
@@ -549,14 +546,6 @@ def more_tab():
     return C
 
 
-def duck_tab():
-    C = [image("background", rect(0, 0, 1280, 628), "bg_duck.png")]
-    C += row("Duck", DUCK_ROWS[0], [("Source", "seg:" + "|".join(SOURCES), P_DUCK_SOURCE),
-                                    ("Depth", "knob", P_DUCK_DEPTH), ("Time", "knob", P_DUCK_TIME),
-                                    ("Note", "knob", P_DUCK_NOTE, ["IndexedEnabling/2/3/Parameter %d" % P_DUCK_SOURCE])])
-    return C
-
-
 def row_bounds(ys, cells=None):
     """One Q-Link rectangle per row, around its row label and the cells it uses."""
     cells = cells or [4] * len(ys)
@@ -565,7 +554,7 @@ def row_bounds(ys, cells=None):
 
 def tui():
     tabs = []
-    pages = (("BOOM", boom_tab(), BOOM_ROWS, None), ("MORE", more_tab(), MORE_ROWS, [4, 3]), ("DUCK", duck_tab(), DUCK_ROWS, None))
+    pages = (("BOOM", boom_tab(), BOOM_ROWS, None), ("MORE", more_tab(), MORE_ROWS, [4, 3]))
     for i, (name, comps, ys, cells) in enumerate(pages):
         tabs.append(O([("version", 1), ("tabName", name), ("fnKeyIndex", i), ("fnKeySubIndex", 0),
                        ("componentDefinition", component([], comps, "ff141312")),
@@ -573,8 +562,7 @@ def tui():
     page = O([("version", 1), ("componentDefinitions", definitions()),
               ("replacementStrings", [O([("key", "Parameter %d" % P_TYPE), ("value", [t[0] for t in TYPES])]),
                                       O([("key", "Parameter %d" % P_GLIDE_MODE), ("value", GLIDE_MODES)]),
-                                      O([("key", "Parameter %d" % P_GLIDE_SYNC), ("value", SYNCS)]),
-                                      O([("key", "Parameter %d" % P_DUCK_SOURCE), ("value", SOURCES)])]),
+                                      O([("key", "Parameter %d" % P_GLIDE_SYNC), ("value", SYNCS)])]),
               ("info", O([("version", 1), ("type", "CompleteDescription")])),
               ("tabs", tabs)])
     return dump(O([("pageData", page)])) + "\n"
@@ -593,10 +581,9 @@ def qlinks():
         return m
     to_o = lambda d: O([(k, d[k]) for k in sorted(d, key=lambda s: int(s.split()[1]))])
     pages = [page((P_DRIVE, P_TONE, P_PUNCH, P_CLICK), (P_DECAY, P_GLIDE, P_TUNE, P_VOLUME), {"Q-Link 5": P_TYPE}),
-             page((P_GLIDE_MODE, P_GLIDE_SYNC, P_BEND, P_RELEASE), (P_OCTAVE, P_VELOCITY, P_SUB, -1)),
-             page((P_DUCK_SOURCE, P_DUCK_DEPTH, P_DUCK_TIME, P_DUCK_NOTE))]
+             page((P_GLIDE_MODE, P_GLIDE_SYNC, P_BEND, P_RELEASE), (P_OCTAVE, P_VELOCITY, P_SUB, -1))]
     program_order = [P_TYPE, P_DRIVE, P_TONE, P_PUNCH, P_CLICK, P_DECAY, P_GLIDE, P_TUNE,
-                     P_VOLUME, P_SUB, P_GLIDE_MODE, P_RELEASE, P_OCTAVE, P_VELOCITY, P_DUCK_SOURCE, P_DUCK_DEPTH]
+                     P_VOLUME, P_SUB, P_GLIDE_MODE, P_GLIDE_SYNC, P_BEND, P_RELEASE, P_OCTAVE, P_VELOCITY]
     program = {"Q-Link %d" % (i + 1): p for i, p in enumerate(program_order)}
     doc = O([("version", 4), ("info", O([("version", 1), ("type", "CompleteDescription")])),
              ("Screen Mode Q-Links", O([("version", 4), ("map", [
@@ -621,7 +608,6 @@ def main():
     write_png(os.path.join(OUT, "bg_boom.png"), draw_background("boom"))
     write_png(os.path.join(OUT, "bg_boom_grid.png"), draw_background("boom", menu=True))
     write_png(os.path.join(OUT, "bg_more.png"), draw_background("more"))
-    write_png(os.path.join(OUT, "bg_duck.png"), draw_background("duck"))
     write_png(os.path.join(OUT, "waves.png"), strip([draw_wave_frame(t, WAVE_W, WAVE_H) for t in TYPES]))
     write_png(os.path.join(OUT, "grid_waves.png"), draw_grid_waves())
     write_png(os.path.join(OUT, "chevron_down.png"), draw_chevron(False))

@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Boom 808 Screen</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -8,7 +9,7 @@
   --page: #f4f2ef; --ink: #1d1b18; --soft: #625d55; --line: #dcd7cf; --card: #ffffff;
   --amb: #ffae2b;   /* Boom 808 accent: amber kit */
   --hot: #ff6a2b;   /* drive / heat */
-  --sub: #6fd3ff;   /* clean sub, duck */
+  --sub: #6fd3ff;   /* clean sub */
   --display: "Titillium Web", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
@@ -52,13 +53,13 @@ header.top p { margin: 4px 0 0; color: var(--soft); max-width: 70ch; }
 .row { position: absolute; left: 24px; width: 1232px; height: 196px; border-radius: 14px; background: #1c1a18cc; border: 1px solid #2d2a26;
   display: grid; grid-template-columns: 58px repeat(4, 1fr); align-items: center; }
 .row.focus { border-color: var(--amb); box-shadow: 0 0 0 1px var(--amb), 0 0 22px #ffae2b2a; }
-.row .rl { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; font-size: 15px; letter-spacing: .3em; font-weight: 700; color: #6f6a62; }
+.row .rl { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; font-size: 22px; letter-spacing: .2em; font-weight: 700; color: #6f6a62; }
 .row.focus .rl { color: var(--amb); }
 .c { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: center; border-left: 1px solid #2a2724; }
-.c .k { font-size: 16px; letter-spacing: .16em; color: #9b958b; font-weight: 600; text-transform: uppercase; }
+.c .k { font-size: 26px; letter-spacing: .08em; color: #c9c3b9; font-weight: 600; text-transform: uppercase; }
 .c svg.knob { width: 112px; height: 112px; cursor: ns-resize; touch-action: none; }
 .c svg.knob:focus-visible { outline: 3px solid #fff; border-radius: 50%; }
-.c .v { font-size: 27px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; min-height: 1.05em; }
+.c .v { font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; min-height: 1.05em; }
 .c.fd { padding: 0 26px; align-items: stretch; }
 .c.fd .k, .c.fd .v { text-align: center; }
 .track { position: relative; height: 22px; border-radius: 11px; background: #2c2925; cursor: ew-resize; touch-action: none; margin: 26px 0 18px; }
@@ -156,18 +157,8 @@ header.top p { margin: 4px 0 0; color: var(--soft); max-width: 70ch; }
             <div class="c"></div>
           </div>
         </div>
-        <!-- page DUCK -->
-        <div id="pgDuck" hidden>
-          <div class="row focus" style="top:40px" data-page="duck">
-            <div class="rl">DUCK</div>
-            <div class="c"><span class="k">Source</span><div class="seg" id="segSrc"></div><span class="v"></span></div>
-            <div class="c"><span class="k">Depth</span><svg class="knob" data-p="ddepth" viewBox="0 0 112 112" tabindex="0" aria-label="Depth"></svg><span class="v" data-v="ddepth"></span></div>
-            <div class="c"><span class="k">Time</span><svg class="knob" data-p="dtime" viewBox="0 0 112 112" tabindex="0" aria-label="Time"></svg><span class="v" data-v="dtime"></span></div>
-            <div class="c" id="dNoteC"><span class="k">Note</span><svg class="knob" data-p="dnote" viewBox="0 0 112 112" tabindex="0" aria-label="Note"></svg><span class="v" data-v="dnote"></span></div>
-          </div>
-        </div>
       </div>
-      <div class="fkeys"><button class="on" data-fk="boom">BOOM</button><button data-fk="more">MORE</button><button data-fk="duck">DUCK</button><button tabindex="-1"></button><button tabindex="-1"></button><button tabindex="-1"></button></div>
+      <div class="fkeys"><button class="on" data-fk="boom">BOOM</button><button data-fk="more">MORE</button><button tabindex="-1"></button><button tabindex="-1"></button><button tabindex="-1"></button><button tabindex="-1"></button></div>
     </div>
   </div>
 
@@ -177,7 +168,7 @@ header.top p { margin: 4px 0 0; color: var(--soft); max-width: 70ch; }
       <button class="btn" id="demo">▶ Demo-Pattern abspielen</button>
       <button class="btn alt" id="slideHold">Slide-Test: F1 halten, dann C2</button>
       <p><b>Slide:</b> Halte eine Note und spiel eine zweite. Die Tonhöhe gleitet ohne neuen Anschlag. Mit der Tastatur: <kbd>A</kbd>–<kbd>K</kbd> (weiße Tasten), <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> (schwarze), auf dem Handy mit zwei Fingern.</p>
-      <p><b>Demo:</b> 140 BPM, F-Moll, mit Slides und einer Kick. Stell auf der Seite DUCK die Source auf Beat oder Note, um das Ducking zu hören.</p>
+      <p><b>Demo:</b> 140 BPM, F-Moll, mit Slides und einer Kick (die Kick spielt nur im Browser).</p>
     </div>
   </div>
 
@@ -189,7 +180,6 @@ header.top p { margin: 4px 0 0; color: var(--soft); max-width: 70ch; }
         <li><b>Wellenbild rechts:</b> die ersten 150 ms einer Note im jeweiligen Type. Es folgt nur dem Type.</li>
         <li><b>BOOM:</b> zwei Reihen mit je vier Reglern, SOUND und PLAY. Jede Reihe ist eine Q-Link-Gruppe, der Rahmen zeigt die aktive.</li>
         <li><b>MORE:</b> SLIDE (Glide Mode, Glide Sync, Bend Range, Release) und VOICE (Octave, Velocity, Sub).</li>
-        <li><b>DUCK:</b> Sidechain für die Kick. Beat duckt auf jede Viertelnote, Note auf eine MIDI-Note der 808-Spur (Default C0). Der Note-Regler erscheint nur bei Source = Note.</li>
       </ul>
     </div>
     <div>
@@ -199,10 +189,9 @@ header.top p { margin: 4px 0 0; color: var(--soft); max-width: 70ch; }
         <li>Type-Raster: eine Gruppe aus 12 Tasten am Parameter Type, eingeblendet über einen Schalter.</li>
         <li>Type-Name und Wellenbild: Bildstreifen mit 12 Bildern, die dem Type folgen.</li>
         <li>Regler und Fader: Bildstreifen aus dem Amber-Kit des SDK, Reihen als Q-Link-Gruppen (<code>"qlinkGroups": "rows"</code>).</li>
-        <li>Note auf der Seite DUCK: Sichtbarkeit abhängig von Source.</li>
         <li>Werte wie <code>4.0 kHz</code>, <code>Hold</code> oder <code>1/16</code> kommen direkt vom Plugin.</li>
       </ul>
-      <p>Nicht möglich: eine live mitlaufende Wellenform oder eine Anzeige, wann gerade geduckt wird.</p>
+      <p>Nicht möglich: eine live mitlaufende Wellenform.</p>
     </div>
   </section>
 </div>
@@ -231,12 +220,11 @@ const TYPES = [
 ];
 const SYNCS = ["Off","1/64","1/32T","1/32","1/16T","1/16","1/8T","1/8","1/4T","1/4"];
 const MODES = ["Legato","Always","Off"];
-const SRCS = ["Off","Beat","Note"];
 const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 const noteName = n => NAMES[n % 12] + (Math.floor(n / 12) - 2);
 const S = { type: 6, ...TYPES[6].preset, tune: 0, vol: 0,
             gmode: 0, gsync: 0, bend: 12, release: .3, octave: 0, vel: .5,
-            dsrc: 0, ddepth: .6, dtime: .557, dnote: 24, page: "boom", grid: false };
+            page: "boom", grid: false };
 const DEF = { ...S };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const $ = id => document.getElementById(id);
@@ -245,7 +233,6 @@ const toneHz = v => 200 * Math.pow(60, v);
 const decayS = v => v >= .98 ? Infinity : 0.1 * Math.pow(100, v / .98);
 const glideMs = v => 500 * v * v;
 const releaseS = v => 0.005 * Math.pow(400, v);
-const duckMs = v => 20 * Math.pow(25, v);
 const fmtHz = h => h >= 1000 ? (h / 1000).toFixed(1) + " kHz" : Math.round(h) + " Hz";
 const fmtS = s => s === Infinity ? "Hold" : s < 1 ? Math.round(s * 1000) + " ms" : s.toFixed(1) + " s";
 
@@ -264,9 +251,6 @@ const K = {
   octave: { u: () => (S.octave + 2) / 4, s: v => S.octave = Math.round(v * 4 - 2), t: () => (S.octave > 0 ? "+" : "") + S.octave, bip: true, steps: 4 },
   vel:    { u: () => S.vel, s: v => S.vel = v, t: () => Math.round(S.vel * 100) + " %" },
   sub:    { u: () => S.sub, s: v => S.sub = v, t: () => Math.round(S.sub * 100) + " %", col: "var(--sub)" },
-  ddepth: { u: () => S.ddepth, s: v => S.ddepth = v, t: () => Math.round(S.ddepth * 100) + " %", col: "var(--sub)" },
-  dtime:  { u: () => S.dtime, s: v => S.dtime = v, t: () => Math.round(duckMs(S.dtime)) + " ms", col: "var(--sub)" },
-  dnote:  { u: () => S.dnote / 127, s: v => S.dnote = Math.round(v * 127), t: () => noteName(S.dnote), steps: 127, col: "var(--sub)" },
 };
 
 /* ---------------- drawing ---------------- */
@@ -326,9 +310,7 @@ function render() {
   const vf = (S.vol + 24) / 30, tr = document.querySelector('[data-f="vol"]');
   tr.querySelector(".fill").style.width = (vf * 100) + "%"; tr.querySelector(".cap0").style.left = (vf * 100) + "%";
   [...$("segMode").children].forEach((b, i) => b.classList.toggle("on", i === S.gmode));
-  [...$("segSrc").children].forEach((b, i) => b.classList.toggle("on", i === S.dsrc));
-  $("dNoteC").style.visibility = S.dsrc === 2 ? "visible" : "hidden";
-  $("pgBoom").hidden = S.page !== "boom"; $("pgMore").hidden = S.page !== "more"; $("pgDuck").hidden = S.page !== "duck";
+  $("pgBoom").hidden = S.page !== "boom"; $("pgMore").hidden = S.page !== "more";
   document.querySelectorAll("[data-fk]").forEach(b => b.classList.toggle("on", b.dataset.fk === S.page));
   $("grid").hidden = !S.grid;
   [...$("grid").children].forEach((b, i) => b.classList.toggle("on", i === S.type));
@@ -344,7 +326,7 @@ TYPES.forEach((t, i) => {
 });
 $("typeBtn").onclick = () => { S.grid = true; render(); };
 const seg = (el, labels, key) => labels.forEach((m, i) => { const b = document.createElement("button"); b.textContent = m; b.onclick = () => { S[key] = i; render(); }; el.appendChild(b); });
-seg($("segMode"), MODES, "gmode"); seg($("segSrc"), SRCS, "dsrc");
+seg($("segMode"), MODES, "gmode");
 document.querySelectorAll("[data-fk]").forEach(b => b.onclick = () => { S.page = b.dataset.fk; S.grid = false; render(); });
 
 /* focus ring follows the row you touch (= Q-Link group) */
@@ -368,13 +350,13 @@ document.querySelectorAll("svg.knob").forEach(el => {
   tr.addEventListener("dblclick", () => { S.vol = 0; render(); }); })();
 
 /* ---------------- audio preview (Web Audio) ---------------- */
-let ac = null, out = null, shaper = null, tone = null, master = null, subBus = null, duck = null;
+let ac = null, out = null, shaper = null, tone = null, master = null, subBus = null;
 function initAudio() {
   if (ac) return;
   ac = new (window.AudioContext || window.webkitAudioContext)();
-  master = ac.createGain(); duck = ac.createGain();
+  master = ac.createGain();
   const lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12;
-  master.connect(duck).connect(lim).connect(ac.destination);
+  master.connect(lim).connect(ac.destination);
   shaper = ac.createWaveShaper(); shaper.oversample = "4x";
   const dc = ac.createBiquadFilter(); dc.type = "highpass"; dc.frequency.value = 12;
   tone = ac.createBiquadFilter(); tone.type = "lowpass"; tone.Q.value = .5;
@@ -382,11 +364,6 @@ function initAudio() {
   out.connect(shaper).connect(dc).connect(tone).connect(master);
   subBus.connect(master);
   voice.update();
-}
-function duckAt(at) {
-  if (!S.dsrc) return;
-  const g = duck.gain, T = duckMs(S.dtime) / 1000;
-  g.cancelScheduledValues(at); g.setTargetAtTime(1 - S.ddepth, at, .0015); g.setTargetAtTime(1, at + .008, T / 3);
 }
 function kickAt(at) {
   const o = ac.createOscillator(), g = ac.createGain();
@@ -443,7 +420,6 @@ const voice = {
     this.cur = { note: n, amp, sAmp, oscs };
   },
   on(n, vel = .8, at = ac.currentTime) {
-    if (S.dsrc === 2 && n === S.dnote) { duckAt(at); return; }          // duck note: no sound
     const legato = this.held.length > 0 && !!this.cur, last = this.last;
     this.held = this.held.filter(x => x !== n); this.held.push(n); this.last = n;
     const glide = this.glideTime();
@@ -454,7 +430,6 @@ const voice = {
     } else this.strike(n, vel, at);                                                                       // Off, or first note
   },
   off(n, at = ac.currentTime) {
-    if (S.dsrc === 2 && n === S.dnote) return;
     const wasTop = this.held[this.held.length - 1] === n;
     this.held = this.held.filter(x => x !== n);
     if (!this.cur || !wasTop) return;
@@ -504,7 +479,6 @@ function playDemo() {
     const o = b * 32;
     PAT.forEach(([s, n, l, v]) => { ev.push([t0 + (o + s) * st, "on", n, v]); ev.push([t0 + (o + s + l) * st, "off", n]); });
     KICK.forEach(s => ev.push([t0 + (o + s) * st, "kick"]));
-    for (let q = 0; q < 32; q += 4) ev.push([t0 + (o + q) * st, "beat"]);
   }
   const offFirst = e => e[1] === "off" ? 0 : 1;
   ev.sort((a, b) => a[0] - b[0] || offFirst(a) - offFirst(b));
@@ -515,8 +489,7 @@ function playDemo() {
       const [t, k, n, v] = ev.shift(), at = Math.max(t, ac.currentTime);
       if (k === "on") { voice.on(n, v, at); lit(n, true); }
       else if (k === "off") { voice.off(n, at); lit(n, false); }
-      else if (k === "kick") { kickAt(at); if (S.dsrc === 2) duckAt(at); }
-      else if (k === "beat" && S.dsrc === 1) duckAt(at);
+      else if (k === "kick") kickAt(at);
     }
     if (ev.length) demoTimer = setTimeout(tick, 10); else stopDemo();
   };

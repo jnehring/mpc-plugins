@@ -10,7 +10,7 @@
   "category": "Synth",
   "file32": "VST/boom-808-arm32.so",
   "file64": "VST/boom-808-arm64.so",
-  "description": "Monophonic synthesizer for modern 808 basses: twelve Types from clean to crushed, slides from overlapping notes, punch, click, drive with a clean sub underneath, and a built-in duck for the kick.",
+  "description": "Monophonic synthesizer for modern 808 basses: twelve Types from clean to crushed, slides from overlapping notes, punch, click, and drive with a clean sub underneath.",
   "author": "Jan Nehring",
   "url": "https://github.com/jnehring/mpc-plugins",
   "license": "MIT"

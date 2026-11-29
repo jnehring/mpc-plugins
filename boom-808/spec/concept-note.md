@@ -15,7 +15,7 @@ Wie bei DJ Effects gilt: wenige Regler, die sofort gut klingen. Ein **Type** wä
 Ein fester Signalweg, keine Modulationsmatrix:
 
 ```
-Oszillator ─► Pitch-Envelope ─► Drive (2× Oversampling) ─► Tone (Lowpass) ─► Amp-Envelope ─► Duck ─► Limiter ─► Out
+Oszillator ─► Pitch-Envelope ─► Drive (2× Oversampling) ─► Tone (Lowpass) ─► Amp-Envelope ─► Limiter ─► Out
    ▲                                     │
  Click                       Sub-Pfad (sauberer Sinus, parallel)
 ```
@@ -27,8 +27,7 @@ Oszillator ─► Pitch-Envelope ─► Drive (2× Oversampling) ─► Tone (Lo
 5. **Sub-Pfad:** Ein sauberer Sinus läuft parallel zum verzerrten Signal, damit der Grundton bei viel Drive nicht verloren geht. Das ist der wichtigste Trick moderner 808s: verzerrt hörbar auf kleinen Lautsprechern, sauber und tief auf der Anlage.
 6. **Tone:** Lowpass nach dem Drive, zähmt die Obertöne.
 7. **Amp-Envelope:** Kurzer Anstieg ohne Knacksen (1 ms), dann ein Decay, solange die Note gehalten wird, und ein Release nach dem Loslassen.
-8. **Duck:** Eingebauter Sidechain-Effekt, der die 808 für die Kick kurz absenkt (siehe unten).
-9. **Limiter:** Sanfter Limiter am Ausgang. Ein 808 mit viel Drive soll den Track nicht übersteuern.
+8. **Limiter:** Sanfter Limiter am Ausgang. Ein 808 mit viel Drive soll den Track nicht übersteuern.
 
 ## Spielweise
 
@@ -44,7 +43,7 @@ Oszillator ─► Pitch-Envelope ─► Drive (2× Oversampling) ─► Tone (Lo
 Ein Type ist ein fertig abgestimmter Sound. Er legt zwei Dinge fest:
 
 - **Charakter** (fest, nur über den Type erreichbar): Oszillator-Mischung, Drive-Kurve, Form der Pitch-Envelope, Klang des Clicks.
-- **Startwerte der Regler:** Ein Type-Wechsel setzt Drive, Tone, Punch, Click, Decay, Glide und Sub auf die Werte aus der Tabelle. Danach kann man frei weiterdrehen. Tune, Volume und die übrigen Einstellungen auf den Seiten MORE und DUCK bleiben beim Wechsel stehen.
+- **Startwerte der Regler:** Ein Type-Wechsel setzt Drive, Tone, Punch, Click, Decay, Glide und Sub auf die Werte aus der Tabelle. Danach kann man frei weiterdrehen. Tune, Volume und die übrigen Einstellungen auf der Seite MORE bleiben beim Wechsel stehen.
 
 Die Reihenfolge geht von sauber nach dreckig, damit der Q-Link beim Durchdrehen eine sinnvolle Richtung hat.
 
@@ -81,28 +80,9 @@ Der Decay-Regler reicht von 0,1 s bis 10 s. Am rechten Anschlag steht **Hold**: 
 
 Weil ein Type-Wechsel die Reglerwerte lädt, bekommt jeder Type automatisch den passenden Decay.
 
-## Duck (Sidechain)
+## Duck
 
-Eine 808 und eine Kick liegen im selben Frequenzbereich. Ohne Ducking verschmieren sie. Boom 808 senkt seine eigene Lautstärke kurz ab, wenn die Kick kommt.
-
-Ein Instrument-Plugin hört auf der MPC keine anderen Spuren: Es hat keinen Audio-Eingang für die Kick, und es bekommt nur die MIDI-Noten seiner eigenen Spur. Deshalb gibt es zwei Quellen:
-
-| Source | Auslöser | Wann sinnvoll |
-| --- | --- | --- |
-| Off | Kein Ducking | Default |
-| Beat | Jede Viertelnote, über die Transport-Position der MPC | Four-to-the-floor oder schnell ohne Setup. Läuft nur, wenn die MPC spielt |
-| Note | Eine bestimmte MIDI-Note auf der 808-Spur (Default C0). Sie spielt keinen Ton, sie duckt nur | Trap und Drill mit freien Kick-Mustern: Man kopiert die Kick-Noten auf die 808-Spur und legt sie auf C0 |
-
-Seite **DUCK**:
-
-| Parameter | Bereich | Zweck |
-| --- | --- | --- |
-| Source | Off / Beat / Note | Auslöser |
-| Depth | 0 … 100 % | Wie tief abgesenkt wird (100 % = stumm) |
-| Time | 20 … 500 ms | Wie lange es dauert, bis die 808 wieder voll da ist |
-| Note | C-2 … G8 | Auslöse-Note, nur sichtbar bei Source = Note |
-
-Die Absenkung setzt in 2 ms ein und kehrt mit einer weichen Kurve zurück. Das Ducking wirkt vor dem Limiter, damit es den Pegel nicht unvorhersehbar macht.
+Ein eingebauter Sidechain-Duck (Auslöser Beat oder MIDI-Note) war in der ersten Version enthalten und wurde am 29.11.2026 wieder entfernt. Für Ducking gegen die Kick nimmt man die Effekte der MPC.
 
 ## Bedienkonzept
 
@@ -134,24 +114,23 @@ Gespielt wird über MIDI (Pads, Keyboard, Sequenz). Die Regler sind in Vierergru
 | Velocity | 0 … 100 % | VOICE · 2 | Wie stark die Anschlagsstärke Lautstärke und Drive beeinflusst |
 | Sub | 0 … 100 % | VOICE · 3 | Anteil des sauberen Sub-Pfads unter dem verzerrten Signal |
 
-**Seite DUCK:** siehe oben, eine Reihe DUCK mit Source, Depth, Time, Note.
-
 Regeln:
 
 - **Weiche Regler:** Alle Regler werden geglättet, ein Type-Wechsel blendet Charakter und Reglerwerte in etwa 30 ms über. Eine klingende Note knackt dabei nicht.
 - **Keine Erklärtexte:** Beschreibungen der Types und Parameter gehören in die README, nicht auf den Bildschirm.
+- **Große Schrift:** Reglernamen 26 px, Reihen-Labels 24 px, Werte 36 px (auf dem 1280 Pixel breiten Bildschirm), damit sie aus Spielabstand lesbar sind.
 
 ## Technik & Grenzen
 
 Das Plugin entsteht mit dem [MPC Plugin Builder SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk) als Instrument (`kind: "instrument"`, VST 2.4, C++, 0 Eingänge, 2 Ausgänge). Es braucht mindestens MPC OS 3.10.1.
 
-- **CPU-Budget:** Eine Stimme mit zwei Oszillatoren, Waveshaper bei 2× Oversampling, einem Filter, Duck und Limiter. Das liegt weit unter dem Budget des SDK (deutlich unter 15 % bei 128er-Blöcken auf 32-Bit-MPCs). Oversampling ist Pflicht, sonst klingt der Drive in hohen Lagen nach Aliasing.
-- **MIDI:** Note On/Off, Pitch Bend und Velocity kommen sample-genau mit Offset im Block (`processEvents`). Notenwechsel, Slides und Duck-Auslöser werden auf den genauen Sample-Zeitpunkt gelegt. Die Duck-Note wird aus dem Notenstapel herausgehalten.
-- **Tempo:** Glide Sync und Duck Beat lesen Tempo und Taktposition aus `ctx.transport`.
+- **CPU-Budget:** Eine Stimme mit zwei Oszillatoren, Waveshaper bei 2× Oversampling, einem Filter und Limiter. Das liegt weit unter dem Budget des SDK (deutlich unter 15 % bei 128er-Blöcken auf 32-Bit-MPCs). Oversampling ist Pflicht, sonst klingt der Drive in hohen Lagen nach Aliasing.
+- **MIDI:** Note On/Off, Pitch Bend und Velocity kommen sample-genau mit Offset im Block (`processEvents`). Notenwechsel und Slides werden auf den genauen Sample-Zeitpunkt gelegt.
+- **Tempo:** Glide Sync liest das Tempo aus `ctx.transport`.
 - **Type-Wechsel:** Das Plugin schreibt die neuen Reglerwerte selbst in seine Parameter, damit Bildschirm, Q-Links und Automation sie sehen. Das muss auf der MPC geprüft werden (siehe offene Fragen).
 - **Tieftonbereich:** Der Grundton liegt zwischen etwa 25 und 80 Hz. Ein DC-Filter (Hochpass bei ca. 10 Hz) nach dem Drive entfernt den Gleichanteil asymmetrischer Kurven.
 - **MPC Sample:** Dort laufen nur Effekte als Knob FX. Boom 808 läuft also nicht auf der MPC Sample.
-- **Bildschirm:** Die MPC-Skins können ein Kachel-Raster für den Type, Bildstreifen, die dem Type folgen (Name, Wellenbild), Knöpfe und Fader aus Bildstreifen sowie Regler, die nur bei Source = Note sichtbar sind. Eine live mitlaufende Wellenform oder eine Duck-Anzeige können sie nicht.
+- **Bildschirm:** Die MPC-Skins können ein Kachel-Raster für den Type, Bildstreifen, die dem Type folgen (Name, Wellenbild), Knöpfe und Fader aus Bildstreifen. Eine live mitlaufende Wellenform können sie nicht.
 - **Testen:** Jeder Type wird am Mac mit dem Host-Simulator gerendert. Gemessen werden Pegel, Grundton-Anteil, Aliasing und CPU. Die WAVs landen zum Anhören in `build/tests/`. Danach wird auf der MPC gespielt.
 - **Risiko:** Das Plugin läuft ohne Sandbox im MPC-Prozess. Keine Allokation, Sperre oder Dateizugriffe im Audio-Thread.
 
@@ -160,7 +139,6 @@ Das Plugin entsteht mit dem [MPC Plugin Builder SDK](https://github.com/inmusic-
 Offene Fragen:
 
 - Übernimmt die MPC Parameterwerte, die das Plugin beim Type-Wechsel selbst setzt, auf Bildschirm und Q-Links? Falls nicht, laden die Types ihre Werte als Presets (`presets.md` im SDK).
-- Reicht Duck Beat nur auf Viertelnoten, oder braucht es eine Auswahl (1/4, 1/8, 1/2)?
 - Welche der Kandidaten Tape, Saw, Sub und Hollow sollen als Types 13–16 dazukommen?
 
 Nächste Schritte:
@@ -169,7 +147,6 @@ Nächste Schritte:
 - [ ] Gerüst bauen: Mono-Stimme mit Notenstapel, Legato-Glide, Pitch- und Amp-Envelope, Phasen-Reset
 - [ ] Type Dirty fertigstellen (Drive mit Oversampling, Sub-Pfad, Tone, Limiter) und auf der MPC spielen
 - [ ] Type-Wechsel mit Reglerwerten auf der MPC prüfen
-- [ ] Duck mit Beat und Note bauen
 - [ ] Übrige elf Types abstimmen
 - [ ] Touchscreen-Skin nach dem Entwurf bauen
 - [ ] CPU und Pegel jedes Types messen, Testrenderings mit Slides in `tests/`

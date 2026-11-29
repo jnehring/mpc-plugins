@@ -266,29 +266,6 @@ int main(int argc, char** argv)
         check(dz < -30.0, fmt("Pluck decays while held: %.0f dB at 0.3 s", dz));
     }
 
-    // ---- duck --------------------------------------------------------------------------------------
-    {
-        Rig r; loadType(r, 0); r.synth.set(kPunch, 0.0f); r.synth.set(kClick, 0.0f);
-        r.synth.set(kDuckSource, (float)kDuckNoteSrc);
-        auto y = r.run(sec(1.5), {on(0.0, 41), on(1.0, 24), off(1.05, 24)});
-        const double before = rms(y, 0.8, 0.98), dip = rms(y, 1.004, 1.012), after = rms(y, 1.4, 1.5);
-        check(dip / before < 0.5 && dip / before > 0.3, fmt("Duck Note C0, depth 60 %%: level falls to %.0f %%", 100 * dip / before));
-        check(after / before > 0.95, fmt("... and recovers within 400 ms (%.0f %%)", 100 * after / before));
-        check(std::fabs(pitchHz(y, 1.1, 1.45) / midiHz(41) - 1) < 0.005, "The duck note makes no sound and does not change the pitch");
-
-        Rig b; loadType(b, 0); b.synth.set(kPunch, 0.0f); b.synth.set(kClick, 0.0f);
-        b.synth.set(kDuckSource, (float)kDuckBeat); b.playing = true; b.bpm = 120.0;
-        auto z = b.run(sec(2.2), {on(0.0, 41)});
-        double low = 1e9, high = 0;
-        for (double t = 0.5; t < 2.0; t += 0.002) { const double e = rms(z, t, t + 0.004); low = std::min(low, e); high = std::max(high, e); }
-        const double atBeat = rms(z, 1.002, 1.010), offBeat = rms(z, 1.35, 1.45);
-        check(atBeat / offBeat < 0.5 && low / high < 0.5, fmt("Duck Beat at 120 BPM: %.0f %% on the beat, %.0f %% between", 100 * atBeat / offBeat, 100.0));
-        Rig s; loadType(s, 0); s.synth.set(kDuckSource, (float)kDuckBeat);   // MPC stopped
-        auto w = s.run(sec(1.2), {on(0.0, 41)});
-        double lo = 1e9; for (double t = 0.3; t < 1.1; t += 0.002) lo = std::min(lo, rms(w, t, t + 0.004));
-        check(lo / rms(w, 0.3, 1.1) > 0.6, "Duck Beat does nothing while the MPC is stopped");
-    }
-
     // ---- limiter: worst case stays below full scale -------------------------------------------------
     {
         Rig r; loadType(r, 9);   // Fuzz
