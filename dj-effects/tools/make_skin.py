@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates DJ Effects' hand-written MPC skin into ../skins/ (TUI.json, Q-Links.json, PNGs).
 
-The design is spec/ui-mockup.html: a row of eleven mode buttons, a large Macro knob between
+The design is spec/ui-mockup.html: a headline with the mode's name that opens the list of modes, a large Macro knob between
 two panels that say what each direction does in the current mode, and Character, Beat and
 Volume in a column on the right. The build (tools/build.py of the SDK) copies skins/ verbatim.
 
@@ -54,7 +54,8 @@ def argb(rgb, a=255): return "%02x%02x%02x%02x" % (a, rgb[0], rgb[1], rgb[2])
 WHITE, GREY, DIM, SUBTEXT = "fff2f0f5", "ff8d8a92", "ff6f6c76", "ffb7b4bd"
 
 # ---- layout (tab coordinates, 1280 x 628) -------------------------------------------------
-MODE_Y, MODE_W, MODE_H, MODE_X0, MODE_STEP = 22, 106, 80, 24, 112.6
+HEAD_X, HEAD_Y, HEAD_W, HEAD_H = 24, 16, 1232, 104   # mode headline, tap opens the mode list
+CHEV_R = 30
 SIDE_Y, SIDE_W = 150, 300
 LEFT_X, RIGHT_X = 24, 664
 MACRO_SIZE, MACRO_FRAMES = 264, 81
@@ -201,29 +202,19 @@ def draw_background():
         im.paint(cov(sd_rrect(im, COL_X, y, COL_W, CARD_H, 10)), (0x1F, 0x1E, 0x22))
         edge = np.abs(sd_rrect(im, COL_X + 0.5, y + 0.5, COL_W - 1, CARD_H - 1, 10)) - 0.5
         im.paint(cov(edge), (0x2D, 0x2B, 0x31))
+    # mode headline: a box with a red round button holding a down chevron
+    sd = sd_rrect(im, HEAD_X, HEAD_Y, HEAD_W, HEAD_H, 14)
+    im.paint(cov(sd), (0x20, 0x1F, 0x24))
+    im.paint(cov(np.abs(sd + 0.5) - 0.5), (0x33, 0x30, 0x38))
+    cx, cy = HEAD_X + HEAD_W - 24 - CHEV_R, HEAD_Y + HEAD_H / 2
+    for k in range(6, 0, -1):
+        im.paint(cov(sd_circle(im, cx, cy, CHEV_R + k)), RED, 0.05)
+    im.paint(cov(sd_circle(im, cx, cy, CHEV_R)), RED)
+    stroke(im, [(cx - 11, cy - 5), (cx, cy + 7), (cx + 11, cy - 5)], 5, (0xFF, 0xFF, 0xFF))
     # direction arrows before LINKS / after RECHTS (the MPC's fonts may lack arrow glyphs)
     cy = SIDE_Y + 13
     for tip, back in ((LEFT_X, LEFT_X + 11), (RIGHT_X + SIDE_W, RIGHT_X + SIDE_W - 11)):
         im.paint(cov(sd_triangle(im, (tip, cy), (back, cy - 7), (back, cy + 7))), (0x6F, 0x6C, 0x76))
-    return im
-
-
-# ---- mode buttons ---------------------------------------------------------------------------
-GLOW = 8
-def draw_mode_button(on):
-    w, h = MODE_W + 2 * GLOW, MODE_H + 2 * GLOW
-    im = Img(w, h)
-    sd = sd_rrect(im, GLOW, GLOW, MODE_W, MODE_H, 8)
-    if on:
-        for k in range(GLOW, 0, -1):     # soft red glow
-            im.paint(cov(sd - k), RED, 0.05)
-        g = np.clip((im.y - GLOW) / MODE_H, 0, 1)[..., None]
-        col = np.array([0xE0, 0x17, 0x4F]) + (np.array([0xB1, 0x0E, 0x3A]) - np.array([0xE0, 0x17, 0x4F])) * g
-        im.paint(cov(sd), col)
-        im.paint(cov(np.abs(sd + 0.5) - 0.5), (0xFF, 0x4A, 0x76))
-    else:
-        im.paint(cov(sd), (0x26, 0x24, 0x2A))
-        im.paint(cov(np.abs(sd + 0.5) - 0.5), (0x33, 0x30, 0x38))
     return im
 
 
@@ -491,8 +482,8 @@ def knob_overlay(polarity):
     return component([], [child], "ff1e1d1e", ignore=True)
 
 
-def menu_overlay():
-    data = O([("version", 1), ("version", 1), ("actions", overlay_actions()), ("withNumbers", False), ("handleName", "Data")])
+def menu_overlay(numbers=False):
+    data = O([("version", 1), ("version", 1), ("actions", overlay_actions()), ("withNumbers", numbers), ("handleName", "Data")])
     child = entry("overlay", "MenuOverlay", data, rect(0, 0, 1280, 800), focus="No", show="Show")
     return component([], [child], "ff1e1d1e", ignore=True)
 
@@ -519,7 +510,17 @@ def definitions():
         label("name", rect(14, 12, 120, 34), "Name", "Data", text_style(17, GREY, "left verticallyCentred", "SemiBold", "Upper Case")),
         value_label(rect(134, 10, COL_W - 148, 38), 26, WHITE, "right verticallyCentred"),
         film_knob("fader_h_uni.png", 127, 12, 60, 248, 36, horizontal=True)])
+    # The headline: one tap (or Enter) opens the list of modes.
+    header = component([action("Mouse Down", "Show Overlay", "mode menu"), action("Enter Pressed", "Show Overlay", "mode menu")], [
+        focus_ring(HEAD_W, HEAD_H),
+        label("caption", rect(30, 12, 600, 24), "Text", "Data",
+              text_style(16, GREY, "left verticallyCentred", "SemiBold", "Upper Case"), "DJ Effects  ·  Modus"),
+        label("value", rect(28, 34, HEAD_W - 360, 64), "Value", "Data",
+              text_style(60, WHITE, "left verticallyCentred", "Black", "Upper Case")),
+        label("hint", rect(HEAD_W - 360, 0, 256, HEAD_H), "Text", "Data",
+              text_style(17, GREY, "right verticallyCentred"), "Tippen zum Wechseln")])
     return O([("version", 2), ("importFiles", []), ("localComponentDefinitions", [
+        O([("key", "modeHeader"), ("value", header)]),
         O([("key", "macroKnob"), ("value", macro)]),
         O([("key", "cardKnob"), ("value", card("knob overlay"))]),
         O([("key", "cardKnobMenu"), ("value", card("menu overlay"))]),
@@ -527,6 +528,7 @@ def definitions():
         O([("key", "knob overlay"), ("value", knob_overlay("Unipolar"))]),
         O([("key", "knob overlay bipolar"), ("value", knob_overlay("Bipolar"))]),
         O([("key", "menu overlay"), ("value", menu_overlay())]),
+        O([("key", "mode menu"), ("value", menu_overlay(numbers=True))]),
     ])])
 
 
@@ -542,19 +544,7 @@ def instance(name, typ, param, r, only=None):
 def tab_components():
     C = [image("background", rect(0, 0, 1280, 628), "background.png")]
 
-    # mode buttons with captions on top (labels do not take touches)
-    for i, m in enumerate(MODES):
-        x = round(MODE_X0 + i * MODE_STEP)
-        data = O([("version", 2), ("onImage", "mode_on.png"), ("offImage", "mode_off.png"), ("buttonId", i),
-                  ("numButtonsInGroup", NUM_MODES), ("handleName", "Parameter %d" % P_MODE), ("gestureBehaviour", "Instant")])
-        C.append(entry("mode %d" % (i + 1), "Button", data, rect(x - GLOW, MODE_Y - GLOW, MODE_W + 2 * GLOW, MODE_H + 2 * GLOW),
-                       focus="No", show="Hide"))
-    for i, m in enumerate(MODES):
-        x = round(MODE_X0 + i * MODE_STEP)
-        C.append(label("mode %d number" % (i + 1), rect(x, MODE_Y + 8, MODE_W, 24), "Text", "Parameter %d" % P_MODE,
-                       text_style(15, "ffa8a5ae", "horizontallyCentred verticallyCentred", "SemiBold"), str(i + 1)))
-        C.append(label("mode %d name" % (i + 1), rect(x, MODE_Y + 32, MODE_W, 36), "Text", "Parameter %d" % P_MODE,
-                       text_style(17, WHITE, "horizontallyCentred verticallyCentred", "Bold", "Upper Case"), m[0]))
+    C.append(instance("Mode", "modeHeader", P_MODE, rect(HEAD_X, HEAD_Y, HEAD_W, HEAD_H)))
 
     # the two side panels
     for side, x, just, colour in (("left", LEFT_X, "left", CYAN), ("right", RIGHT_X, "right", ORANGE)):
@@ -644,8 +634,6 @@ def main():
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     write_png(os.path.join(OUT, "background.png"), draw_background())
-    write_png(os.path.join(OUT, "mode_on.png"), draw_mode_button(True))
-    write_png(os.path.join(OUT, "mode_off.png"), draw_mode_button(False))
     for side, k, col in (("left", 0, CYAN), ("right", 1, ORANGE)):
         write_png(os.path.join(OUT, "icons_%s.png" % side), strip([draw_icon(m[7][k], col) for m in MODES]))
         write_png(os.path.join(OUT, "ladder_%s.png" % side), strip(draw_ladder(side)))

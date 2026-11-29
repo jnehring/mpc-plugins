@@ -51,7 +51,7 @@ Built-in programs: DJ Filter, Resonant, Space, Dub Echo (1/8D), Noise Riser, Cru
 
 ![The DJ Effects screen](spec/ui-preview.png)
 
-One page, `DJ FX`. The mode buttons along the top pick the mode with one tap. The large knob is Macro; its arc and the LED row under each side panel grow cyan to the left and orange to the right, and its value shows in the same colour. The side panels say what each direction does in the current mode. The right column holds Character (named for what it does in the mode), Beat (only in Dub Echo, Gate and Roll) and Volume. Double-tap a knob for the large editor, or Beat for a list of divisions. The top row of Q-Links turns Macro, Mode, Character and Beat; the first knob of the second row turns Volume.
+One page, `DJ FX`. The headline shows the current mode in large letters; one tap on it opens the list of all eleven modes. The large knob is Macro; its arc and the LED row under each side panel grow cyan to the left and orange to the right, and its value shows in the same colour. The side panels say what each direction does in the current mode. The right column holds Character (named for what it does in the mode), Beat (only in Dub Echo, Gate and Roll) and Volume. Double-tap a knob for the large editor, or Beat for a list of divisions. The top row of Q-Links turns Macro, Mode, Character and Beat; the first knob of the second row turns Volume.
 
 The skin is hand-written: `tools/make_skin.py` draws every image and writes `skins/TUI.json` and `skins/Q-Links.json`, and `build.py` copies `skins/` into the plugin unchanged. To change the screen, edit `tools/make_skin.py` (texts per mode are in `MODES` at the top), then run it and build again:
 
