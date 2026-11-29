@@ -1,0 +1,327 @@
+<title>DJ Effects Screen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the MPC screen (1280×800) scaled to the page width, hardware knobs beneath, notes after. */
+:root {
+  --page: #f3f2f4; --ink: #1c1b1f; --soft: #5f5c66; --line: #d9d6de; --card: #ffffff;
+  --lp: #38c6e0;   /* left side: cool  */
+  --hp: #ff9a3c;   /* right side: warm */
+  --mpc: #d31145;  /* MPC red: mode selection, focus */
+  --display: "Titillium Web", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page: #121114; --ink: #ecebef; --soft: #a19dab; --line: #2c2a31; --card: #1b1a1e; color-scheme: dark } }
+:root[data-theme="dark"] { --page: #121114; --ink: #ecebef; --soft: #a19dab; --line: #2c2a31; --card: #1b1a1e; color-scheme: dark }
+
+body { background: var(--page); color: var(--ink); font-family: var(--display); font-size: 17px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top h1 { font-size: 34px; font-weight: 700; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+header.top p { margin: 4px 0 0; color: var(--soft); max-width: 68ch; }
+
+/* ---------- the device screen (fixed dark, it is a hardware display) ---------- */
+.stage { margin-top: 24px; width: 100%; position: relative; }
+.screen { width: 1280px; height: 800px; transform-origin: 0 0; position: absolute; left: 0; top: 0;
+  background: #161517; color: #fff; font-family: var(--display); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 0 0 10px #0b0b0c, 0 18px 40px rgba(0,0,0,.35); user-select: none; }
+.mpcbar { height: 110px; background: #232224; display: flex; align-items: center; gap: 28px; padding: 0 32px; border-bottom: 1px solid #000; }
+.mpcbar .t { font-size: 26px; font-weight: 600; }
+.mpcbar .s { font-size: 20px; color: #8d8a92; }
+.mpcbar .tag { margin-left: auto; font-size: 13px; color: #6e6b74; letter-spacing: .12em; text-transform: uppercase; border: 1px dashed #4a474f; padding: 4px 10px; border-radius: 4px; }
+.tab { position: absolute; left: 0; top: 110px; width: 1280px; height: 628px;
+  background: radial-gradient(900px 420px at 50% 62%, #222025 0%, #18171a 60%, #141315 100%); }
+.fkeys { position: absolute; left: 0; top: 738px; width: 1280px; height: 62px; background: #0f0e10; display: grid; grid-template-columns: repeat(6, 1fr); }
+.fkeys div { display: grid; place-items: center; font-size: 20px; color: #5d5a62; border-right: 1px solid #1d1c1f; }
+.fkeys .on { color: #fff; font-weight: 700; box-shadow: inset 0 3px 0 var(--mpc); background: #1b1a1d; }
+
+/* mode strip */
+.modes { position: absolute; left: 24px; top: 22px; width: 1232px; height: 84px; display: grid; grid-template-columns: repeat(11, 1fr); gap: 6px; }
+.modes button { all: unset; cursor: pointer; border-radius: 8px; background: #26242a; border: 1px solid #333038;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.modes button .n { font-size: 14px; color: #6f6c76; font-weight: 600; }
+.modes button .l { font-size: 17px; font-weight: 700; letter-spacing: .04em; color: #b9b6c0; text-transform: uppercase; line-height: 1.05; text-align: center; }
+.modes button.on { background: linear-gradient(#e0174f, #b10e3a); border-color: #ff4a76; box-shadow: 0 0 18px rgba(211,17,69,.45); }
+.modes button.on .n { color: #ffd0dc; } .modes button.on .l { color: #fff; }
+.modes button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* side panels */
+.side { position: absolute; top: 150px; width: 300px; height: 330px; display: flex; flex-direction: column; gap: 10px; }
+.side.left { left: 24px; align-items: flex-start; text-align: left; }
+.side.right { left: 676px; align-items: flex-end; text-align: right; }
+.side .dir { font-size: 16px; letter-spacing: .2em; color: #6f6c76; font-weight: 600; }
+.side .name { font-size: 46px; font-weight: 900; line-height: .95; letter-spacing: .01em; text-transform: uppercase; }
+.side.left .name { color: var(--lp); } .side.right .name { color: var(--hp); }
+.side .sub { font-size: 21px; color: #b7b4bd; font-weight: 400; min-height: 64px; }
+.side svg.icon { width: 230px; height: 92px; }
+.ladder { display: flex; gap: 5px; margin-top: auto; }
+.side.right .ladder { flex-direction: row-reverse; }
+.ladder i { width: 20px; height: 14px; border-radius: 3px; background: #2b2930; }
+.side.left .ladder i.lit { background: var(--lp); box-shadow: 0 0 8px var(--lp); }
+.side.right .ladder i.lit { background: var(--hp); box-shadow: 0 0 8px var(--hp); }
+
+/* macro */
+.macro { position: absolute; left: 340px; top: 128px; width: 320px; height: 470px; text-align: center; }
+.macro .cap { font-size: 18px; letter-spacing: .3em; color: #8d8a92; font-weight: 600; }
+.macro svg { width: 320px; height: 320px; cursor: ns-resize; touch-action: none; display: block; margin-top: 8px; }
+.macro .val { font-size: 58px; font-weight: 700; margin-top: 4px; line-height: 1; font-variant-numeric: tabular-nums; }
+.macro .hint { font-size: 15px; color: #6f6c76; margin-top: 8px; }
+
+/* right column */
+.col { position: absolute; left: 1012px; top: 128px; width: 244px; height: 480px; display: flex; flex-direction: column; gap: 14px; }
+.ctl { background: #1f1e22; border: 1px solid #2d2b31; border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 14px; height: 104px; box-sizing: border-box; }
+.ctl svg { width: 78px; height: 78px; flex: none; cursor: ns-resize; touch-action: none; }
+.ctl .k { font-size: 15px; letter-spacing: .14em; color: #8d8a92; font-weight: 600; text-transform: uppercase; }
+.ctl .v { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ctl.off { opacity: 1; }
+.ctl .none { font-size: 16px; color: #5d5a62; line-height: 1.25; }
+.fader { height: 132px; flex-direction: column; align-items: stretch; justify-content: center; gap: 10px; }
+.fader .row { display: flex; justify-content: space-between; align-items: baseline; }
+.fader .track { position: relative; height: 18px; border-radius: 9px; background: #2b2930; cursor: ew-resize; touch-action: none; }
+.fader .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 9px; background: linear-gradient(90deg, #6d1028, var(--mpc)); }
+.fader .cap0 { position: absolute; top: -6px; width: 14px; height: 30px; margin-left: -7px; border-radius: 4px; background: #e7e5ea; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
+.qn { font-size: 12px; color: #5d5a62; letter-spacing: .1em; }
+
+/* hardware knobs under the screen */
+.hw { margin-top: 26px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.hw label { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--soft); min-width: 0; }
+.hw label b { color: var(--ink); font-weight: 600; }
+.hw input { width: 100%; accent-color: var(--mpc); }
+@media (max-width: 720px) { .hw { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* notes */
+.notes { margin-top: 44px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+@media (max-width: 820px) { .notes { grid-template-columns: minmax(0, 1fr); } }
+.notes h2 { font-size: 22px; margin: 0 0 8px; font-weight: 700; }
+.notes ul { margin: 0; padding-left: 20px; } .notes li { margin: 4px 0; }
+.notes code { font-family: var(--mono); font-size: 13.5px; background: var(--card); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px; }
+.notes p { margin: 0 0 8px; max-width: 65ch; }
+.sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: 0; margin-right: 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>DJ Effects – Bildschirm-Entwurf</h1>
+    <p>So könnte das Plugin auf dem Touchscreen der MPC Live II aussehen. Der Entwurf ist bedienbar: Tippe einen Modus an, zieh am großen Regler oder nutze die Q-Links unter dem Bildschirm.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="screen" id="screen">
+      <div class="mpcbar"><span class="t">Track 1 · Insert 1</span><span class="s">DJ Effects</span><span class="tag">Kopfzeile der MPC</span></div>
+      <div class="tab">
+        <div class="modes" id="modes"></div>
+
+        <div class="side left">
+          <div class="dir">◀ LINKS</div>
+          <div class="name" id="lName"></div>
+          <div class="sub" id="lSub"></div>
+          <svg class="icon" id="lIcon" viewBox="0 0 230 92"></svg>
+          <div class="ladder" id="lLad"></div>
+        </div>
+
+        <div class="macro">
+          <div class="cap">MACRO</div>
+          <svg id="macroKnob" viewBox="0 0 320 320" tabindex="0" aria-label="Macro"></svg>
+          <div class="val" id="macroVal">Off</div>
+          <div class="hint">Mitte = aus · ±3 % Totzone</div>
+        </div>
+
+        <div class="side right">
+          <div class="dir">RECHTS ▶</div>
+          <div class="name" id="rName"></div>
+          <div class="sub" id="rSub"></div>
+          <svg class="icon" id="rIcon" viewBox="0 0 230 92"></svg>
+          <div class="ladder" id="rLad"></div>
+        </div>
+
+        <div class="col">
+          <div class="ctl">
+            <svg id="charKnob" viewBox="0 0 78 78" tabindex="0" aria-label="Character"></svg>
+            <div><div class="k" id="charName">Resonance</div><div class="v" id="charVal">30 %</div></div>
+          </div>
+          <div class="ctl" id="beatCtl">
+            <svg id="beatKnob" viewBox="0 0 78 78" tabindex="0" aria-label="Beat"></svg>
+            <div><div class="k" id="beatName">Beat</div><div class="v" id="beatVal">1/8</div></div>
+          </div>
+          <div class="ctl" id="beatNone" hidden><div class="none">Beat wird in diesem Modus nicht gebraucht.</div></div>
+          <div class="ctl fader">
+            <div class="row"><span class="k">Volume</span><span class="v" id="volVal" style="font-size:24px">0.0 dB</span></div>
+            <div class="track" id="volTrack"><div class="fill" id="volFill"></div><div class="cap0" id="volCap"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="fkeys"><div class="on">DJ FX</div><div></div><div></div><div></div><div></div><div></div></div>
+    </div>
+  </div>
+
+  <div class="hw" aria-label="Q-Links">
+    <label for="q1"><span><b>Q-Link 1</b> · Macro</span><input id="q1" type="range" min="-100" max="100" value="0"></label>
+    <label for="q2"><span><b>Q-Link 2</b> · Mode</span><input id="q2" type="range" min="0" max="10" value="0"></label>
+    <label for="q3"><span><b>Q-Link 3</b> · Character</span><input id="q3" type="range" min="0" max="100" value="30"></label>
+    <label for="q4"><span><b>Q-Link 4</b> · Beat</span><input id="q4" type="range" min="0" max="16" value="7"></label>
+    <label for="q5"><span><b>Q-Link 5</b> · Volume</span><input id="q5" type="range" min="-240" max="60" value="0"></label>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>Aufbau</h2>
+      <ul>
+        <li><b>Modus-Leiste oben:</b> alle elf Modi als Tasten, ein Tipp wählt. Q-Link 2 blättert weiter.</li>
+        <li><b>Großer Macro-Regler in der Mitte:</b> der Bogen wächst von oben nach links <span class="sw" style="background:var(--lp)"></span>kühl oder nach rechts <span class="sw" style="background:var(--hp)"></span>warm.</li>
+        <li><b>Links und rechts davon:</b> was die jeweilige Richtung in diesem Modus tut, mit kleinem Symbol. Die LED-Leiste darunter zeigt, wie weit der Regler auf dieser Seite steht.</li>
+        <li><b>Rechte Spalte:</b> Character mit dem Namen, den er im Modus hat (Resonance, Size, Feedback …), Beat nur in Dub Echo, Gate und Roll, darunter Volume.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Was davon die MPC wirklich kann</h2>
+      <p>Alles im Entwurf lässt sich mit einem eigenen Skin (<code>TUI.json</code>) bauen:</p>
+      <ul>
+        <li>Modus-Tasten: eine Gruppe aus 11 Tasten am Parameter Mode.</li>
+        <li>Seitentexte, Symbole und der Name von Character: Bildstreifen mit 11 Bildern, die dem Modus folgen.</li>
+        <li>Macro-Regler und LED-Leisten: Bildstreifen, die dem Macro folgen.</li>
+        <li>Beat aus- und einblenden: Sichtbarkeit abhängig vom Modus.</li>
+        <li>Werte wie <code>LP 40</code> oder <code>1/8</code> kommen direkt vom Plugin.</li>
+      </ul>
+      <p>Nicht möglich: Seitentexte, die mit dem Regler aufleuchten, oder eine Kurve, die sich live bewegt. Deshalb zeigen die LED-Leisten, wie weit der Regler steht.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+const MODES = [
+  { n: "DJ Filter", L: ["Lowpass", "21 kHz → 80 Hz, 24 dB"], R: ["Highpass", "20 Hz → 8 kHz, 24 dB"], ch: "Resonance", beat: false, icon: ["lp", "hp"], pre: ["LP", "HP"] },
+  { n: "Space", L: ["Dark Room", "Hall + Lowpass"], R: ["Bright Room", "Hall + Highpass"], ch: "Room Size", beat: false, icon: ["verbL", "verbR"] },
+  { n: "Dub Echo", L: ["Dark Echo", "Echo, Lowpass im Feedback"], R: ["Thin Echo", "Echo, Highpass im Feedback"], ch: "Feedback", beat: "Echo Time", icon: ["echoL", "echoR"] },
+  { n: "Noise", L: ["Sink", "Rauschen + Lowpass"], R: ["Riser", "Rauschen + Highpass"], ch: "Noise Level", beat: false, icon: ["noiseL", "noiseR"] },
+  { n: "Crush", L: ["Rate", "22 kHz → 1 kHz"], R: ["Bits", "10 → 2 Bit"], ch: "Drive", beat: false, icon: ["rate", "bits"] },
+  { n: "Gate", L: ["Tremolo", "Weich pulsieren"], R: ["Chop", "Hart zerhacken"], ch: "Pulse Width", beat: "Pulse", icon: ["trem", "chop"] },
+  { n: "Roll", L: ["Dark Roll", "Loop 2×Beat → Beat/4"], R: ["Bright Roll", "Loop 2×Beat → Beat/4"], ch: "Original", beat: "Loop", icon: ["roll", "roll"] },
+  { n: "Jet", L: ["Hollow", "Flanger, hohl"], R: ["Jet", "Flanger, Düsenjet"], ch: "Rate", beat: false, icon: ["flangeL", "flangeR"] },
+  { n: "Barber", L: ["Falling", "Endlos fallend"], R: ["Rising", "Endlos steigend"], ch: "Depth", beat: false, icon: ["fall", "rise"] },
+  { n: "Wash Out", L: ["Dark Wash", "Trocken weg, Hall bleibt"], R: ["Bright Wash", "Am Ende: Freeze"], ch: "Damping", beat: false, icon: ["washL", "washR"] },
+  { n: "Tape Stop", L: ["Tape Stop", "Band bremst bis Stillstand"], R: ["Wow", "Leiern einer Kassette"], ch: "Brake / Wobble", beat: false, icon: ["stop", "wow"] },
+];
+const DIVS = ["1/64","1/32T","1/32","1/16T","1/16","1/8T","1/16D","1/8","1/4T","1/8D","1/4","1/2T","1/4D","1/2","1/2D","1/1","2/1"];
+const S = { mode: 0, macro: 0, ch: 30, beat: 7, vol: 0 };
+const $ = id => document.getElementById(id);
+
+/* icons: small line drawings per side, one per mode (on the MPC: an 11-frame film strip each) */
+function icon(kind, col) {
+  const p = (d, w = 4) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const base = `<line x1="6" y1="84" x2="224" y2="84" stroke="#3a373f" stroke-width="2"/>`;
+  const sine = (y, a, f, ph = 0, x0 = 10, x1 = 220) => { let d = ""; for (let x = x0; x <= x1; x += 3) d += (d ? "L" : "M") + x + " " + (y + a * Math.sin((x - x0) / (x1 - x0) * Math.PI * 2 * f + ph)).toFixed(1); return d; };
+  switch (kind) {
+    case "lp": return base + p("M10 36 L120 36 Q140 30 150 42 T220 82");
+    case "hp": return base + p("M10 82 Q80 80 90 42 Q100 30 120 36 L220 36");
+    case "verbL": case "verbR": { let s = base, c = kind === "verbL" ? 0.7 : 1; for (let i = 0; i < 9; i++) { const x = 18 + i * 23, h = 64 * Math.exp(-i / 3.2) * c + 6; s += `<rect x="${x}" y="${84 - h}" width="12" height="${h}" rx="3" fill="${col}" opacity="${1 - i * 0.08}"/>`; } return s; }
+    case "echoL": case "echoR": { let s = base; for (let i = 0; i < 6; i++) { const x = 20 + i * 38, h = 66 * Math.pow(0.72, i); s += `<rect x="${x}" y="${84 - h}" width="10" height="${h}" rx="3" fill="${col}"/>`; } return s; }
+    case "noiseL": case "noiseR": { let d = "", seed = kind === "noiseL" ? 3 : 11; for (let x = 10; x <= 220; x += 4) { seed = (seed * 9301 + 49297) % 233280; const env = kind === "noiseL" ? 1 - (x - 10) / 260 : 0.2 + (x - 10) / 260; const y = 48 + (seed / 233280 - 0.5) * 70 * env; d += (d ? "L" : "M") + x + " " + y.toFixed(1); } return base + p(d, 2.5); }
+    case "rate": { let d = "M10 48"; for (let i = 0; i < 9; i++) { const x0 = 10 + i * 23.3, y = 48 - 34 * Math.sin(i / 8 * Math.PI * 2); d += ` L${x0.toFixed(1)} ${y.toFixed(1)} L${(x0 + 23.3).toFixed(1)} ${y.toFixed(1)}`; } return base + p(d, 3.5); }
+    case "bits": { let d = ""; for (let x = 10; x <= 220; x += 2) { const v = Math.round(Math.sin((x - 10) / 210 * Math.PI * 2) * 2) / 2; d += (d ? "L" : "M") + x + " " + (48 - v * 34).toFixed(1); } return base + p(d, 3.5); }
+    case "trem": return base + p(sine(48, 26, 4, -Math.PI / 2));
+    case "chop": { let d = ""; for (let i = 0; i < 5; i++) { const x = 10 + i * 42; d += `${d ? "L" : "M"}${x} 76 L${x} 18 L${x + 22} 18 L${x + 22} 76 L${x + 42} 76`; } return base + p(d, 3.5); }
+    case "roll": { let s = base; for (let i = 0; i < 4; i++) { const w = 100 / Math.pow(2, i); let x = 10; for (let k = 0; k < Math.pow(2, i) && x < 220; k++) { s += `<rect x="${x}" y="${20 + i * 15}" width="${Math.max(w - 4, 4)}" height="11" rx="3" fill="${col}" opacity="${1 - i * 0.18}"/>`; x += w; } } return s; }
+    case "flangeL": return base + p(sine(48, 24, 2.5), 3) + p(sine(48, 12, 5, 1), 2);
+    case "flangeR": return base + p(sine(48, 30, 1.2), 4) + p(sine(48, 16, 6), 2);
+    case "fall": case "rise": { let s = base; for (let i = 0; i < 5; i++) { const x = 14 + i * 44; s += kind === "rise" ? p(`M${x} 78 L${x + 34} 20`, 4) : p(`M${x} 20 L${x + 34} 78`, 4); } return s; }
+    case "washL": case "washR": { let d = "", e = ""; for (let x = 10; x <= 220; x += 3) { const t = (x - 10) / 210; d += (d ? "L" : "M") + x + " " + (48 - 30 * (1 - t) * Math.sin(t * 40)).toFixed(1); e += (e ? "L" : "M") + x + " " + (60 - 30 * Math.min(1, t * 1.6)).toFixed(1); } return base + p(d, 2) + p(e, 5); }
+    case "stop": { let d = ""; for (let x = 10; x <= 220; x += 2) { const t = (x - 10) / 210; const ph = 30 * (t - t * t / 2); d += (d ? "L" : "M") + x + " " + (48 - 30 * (1 - t * 0.9) * Math.sin(ph)).toFixed(1); } return base + p(d, 3.5); }
+    case "wow": { let d = ""; for (let x = 10; x <= 220; x += 2) { const t = (x - 10) / 210; d += (d ? "L" : "M") + x + " " + (48 - 28 * Math.sin(t * 28 + 2.2 * Math.sin(t * 6))).toFixed(1); } return base + p(d, 3.5); }
+  }
+  return base;
+}
+
+/* knob drawing */
+const A0 = -135, A1 = 135;
+function pol(cx, cy, r, deg) { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+function arc(cx, cy, r, d0, d1) { if (Math.abs(d1 - d0) < 0.01) return ""; const [x0, y0] = pol(cx, cy, r, d0), [x1, y1] = pol(cx, cy, r, d1); const large = Math.abs(d1 - d0) > 180 ? 1 : 0, sweep = d1 > d0 ? 1 : 0; return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${large} ${sweep} ${x1.toFixed(2)} ${y1.toFixed(2)}`; }
+
+function drawMacro() {
+  const v = S.macro / 100, deg = v * A1, cx = 160, cy = 160, live = Math.abs(S.macro) > 3;
+  const col = v < 0 ? "var(--lp)" : "var(--hp)";
+  let s = `<defs><radialGradient id="kb" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#4a474f"/><stop offset=".55" stop-color="#2a282d"/><stop offset="1" stop-color="#18171a"/></radialGradient>
+    <filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter></defs>`;
+  for (let i = 0; i <= 40; i++) { const d = A0 + i * (A1 - A0) / 40, [x0, y0] = pol(cx, cy, 152, d), [x1, y1] = pol(cx, cy, i % 5 === 0 ? 140 : 145, d); s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${i === 20 ? "#bdbac3" : "#3c3a41"}" stroke-width="${i === 20 ? 3 : 2}"/>`; }
+  s += `<path d="${arc(cx, cy, 128, A0, A1)}" stroke="#2c2a30" stroke-width="16" fill="none" stroke-linecap="round"/>`;
+  const dz = 0.03 * A1; s += `<path d="${arc(cx, cy, 128, -dz, dz)}" stroke="#4d4a53" stroke-width="16" fill="none"/>`;
+  if (live) { const a = arc(cx, cy, 128, 0, deg); s += `<path d="${a}" stroke="${col}" stroke-width="16" fill="none" stroke-linecap="round" filter="url(#gl)" opacity=".8"/><path d="${a}" stroke="${col}" stroke-width="16" fill="none" stroke-linecap="round"/>`; }
+  s += `<circle cx="${cx}" cy="${cy}" r="104" fill="url(#kb)" stroke="#0d0c0e" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="92" fill="none" stroke="#3b3940" stroke-width="1.5"/>`;
+  const [px0, py0] = pol(cx, cy, 40, deg), [px1, py1] = pol(cx, cy, 88, deg);
+  s += `<line x1="${px0}" y1="${py0}" x2="${px1}" y2="${py1}" stroke="${live ? col : "#e7e5ea"}" stroke-width="8" stroke-linecap="round"/>`;
+  $("macroKnob").innerHTML = s;
+}
+function drawSmall(id, v01, col) {
+  const cx = 39, cy = 39, d = A0 + v01 * (A1 - A0);
+  let s = `<path d="${arc(cx, cy, 32, A0, A1)}" stroke="#2c2a30" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  if (v01 > 0.004) s += `<path d="${arc(cx, cy, 32, A0, d)}" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="23" fill="#2e2c32" stroke="#0d0c0e" stroke-width="2"/>`;
+  const [x0, y0] = pol(cx, cy, 8, d), [x1, y1] = pol(cx, cy, 20, d);
+  s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#e7e5ea" stroke-width="4" stroke-linecap="round"/>`;
+  $(id).innerHTML = s;
+}
+
+/* render */
+const ladL = $("lLad"), ladR = $("rLad");
+for (let i = 0; i < 10; i++) { ladL.appendChild(document.createElement("i")); ladR.appendChild(document.createElement("i")); }
+MODES.forEach((m, i) => {
+  const b = document.createElement("button");
+  b.innerHTML = `<span class="n">${i + 1}</span><span class="l">${m.n}</span>`;
+  b.onclick = () => { S.mode = i; render(); };
+  $("modes").appendChild(b);
+});
+
+function render() {
+  const m = MODES[S.mode];
+  [...$("modes").children].forEach((b, i) => b.classList.toggle("on", i === S.mode));
+  $("lName").textContent = m.L[0]; $("lSub").textContent = m.L[1];
+  $("rName").textContent = m.R[0]; $("rSub").textContent = m.R[1];
+  $("lIcon").innerHTML = icon(m.icon[0], "var(--lp)");
+  $("rIcon").innerHTML = icon(m.icon[1], "var(--hp)");
+  const t = Math.abs(S.macro), lit = t <= 3 ? 0 : Math.ceil((t - 3) / 97 * 10);
+  [...ladL.children].forEach((e, i) => e.classList.toggle("lit", S.macro < 0 && i < lit));
+  [...ladR.children].forEach((e, i) => e.classList.toggle("lit", S.macro > 0 && i < lit));
+  const pre = m.pre || ["L", "R"];
+  $("macroVal").textContent = t <= 3 ? "Off" : `${S.macro < 0 ? pre[0] : pre[1]} ${t}`;
+  $("macroVal").style.color = t <= 3 ? "#ffffff" : (S.macro < 0 ? "var(--lp)" : "var(--hp)");
+  drawMacro();
+  $("charName").textContent = m.ch; $("charVal").textContent = `${S.ch} %`; drawSmall("charKnob", S.ch / 100, "var(--mpc)");
+  $("beatCtl").hidden = !m.beat; $("beatNone").hidden = !!m.beat;
+  $("beatName").textContent = m.beat || "Beat"; $("beatVal").textContent = DIVS[S.beat]; drawSmall("beatKnob", S.beat / 16, "var(--mpc)");
+  const vf = (S.vol + 24) / 30;
+  $("volVal").textContent = `${S.vol > 0 ? "+" : ""}${S.vol.toFixed(1)} dB`;
+  $("volFill").style.width = (vf * 100) + "%"; $("volCap").style.left = (vf * 100) + "%";
+  $("q1").value = S.macro; $("q2").value = S.mode; $("q3").value = S.ch; $("q4").value = S.beat; $("q5").value = Math.round(S.vol * 10);
+}
+
+/* interaction */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function dragKnob(el, get, set, perPx) {
+  let y0 = 0, v0 = 0;
+  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = get(); });
+  el.addEventListener("pointermove", e => { if (!el.hasPointerCapture(e.pointerId)) return; set(v0 + (y0 - e.clientY) * perPx / scale); render(); });
+  el.addEventListener("dblclick", () => { set(null); render(); });
+  el.addEventListener("wheel", e => { e.preventDefault(); set(get() - Math.sign(e.deltaY) * perPx * 6); render(); }, { passive: false });
+  el.addEventListener("keydown", e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); set(get() + d * perPx * 4); render(); } });
+}
+dragKnob($("macroKnob"), () => S.macro, v => S.macro = v === null ? 0 : Math.round(clamp(v, -100, 100)), 0.6);
+dragKnob($("charKnob"), () => S.ch, v => S.ch = v === null ? 30 : Math.round(clamp(v, 0, 100)), 0.5);
+dragKnob($("beatKnob"), () => S.beat, v => S.beat = v === null ? 7 : Math.round(clamp(v, 0, 16)), 0.06);
+(() => { const tr = $("volTrack"); const setX = e => { const r = tr.getBoundingClientRect(); S.vol = Math.round(clamp(-24 + 30 * (e.clientX - r.left) / r.width, -24, 6) * 10) / 10; render(); };
+  tr.addEventListener("pointerdown", e => { tr.setPointerCapture(e.pointerId); setX(e); });
+  tr.addEventListener("pointermove", e => { if (tr.hasPointerCapture(e.pointerId)) setX(e); }); })();
+$("q1").oninput = e => { S.macro = +e.target.value; render(); };
+$("q2").oninput = e => { S.mode = +e.target.value; render(); };
+$("q3").oninput = e => { S.ch = +e.target.value; render(); };
+$("q4").oninput = e => { S.beat = +e.target.value; render(); };
+$("q5").oninput = e => { S.vol = +e.target.value / 10; render(); };
+
+/* scale the 1280×800 screen to the page */
+let scale = 1;
+function fit() { const w = $("stage").clientWidth; scale = w / 1280; $("screen").style.transform = `scale(${scale})`; $("stage").style.height = (800 * scale) + "px"; }
+new ResizeObserver(fit).observe($("stage")); fit();
+
+S.macro = -42; render();
+</script>

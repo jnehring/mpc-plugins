@@ -1,0 +1,5 @@
+# Checkouts that live next to the plugins but are separate repositories
+/mpc-plugin-builder-sdk/
+/mpc-vst-plugins/
+
+.DS_Store

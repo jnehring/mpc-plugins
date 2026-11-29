@@ -1,0 +1,42 @@
+{
+  "name": "DJ Effects",
+  "manufacturer": "Jan Nehring",
+  "version": "1.1.0",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "Jwkd",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "DJ Effects",
+  "knobs": [
+    {
+      "parameter": 1,
+      "label": "Macro"
+    },
+    {
+      "parameter": 3,
+      "label": "Charactr"
+    },
+    {
+      "parameter": 2,
+      "label": "Mode"
+    }
+  ],
+  "shiftKnobs": [
+    {
+      "parameter": 0,
+      "label": "Volume"
+    },
+    {
+      "parameter": 4,
+      "label": "Beat"
+    }
+  ],
+  "file32": "VST/dj-effects-arm32.so",
+  "file64": "VST/dj-effects-arm64.so",
+  "description": "One-knob DJ effects: a Macro knob from neutral to extreme, with several modes. Mode 1: DJ Filter (lowpass to the left, highpass to the right).",
+  "author": "Jan Nehring",
+  "url": "",
+  "license": "MIT"
+}

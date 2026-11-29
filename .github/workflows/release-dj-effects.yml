@@ -1,0 +1,34 @@
+# Builds DJ Effects for both MPC CPU families with open-mpc's reusable workflow, packages it for the
+# open-mpc catalog and attaches the zips to a DRAFT release. Install the draft's zip on a device and
+# test it before publishing the draft (publishing creates the tag). See README.md, "Releasing".
+#
+# Run it from the Actions tab: "Release DJ Effects" -> Run workflow, version = plugin.json's version.
+# Leave "dry_run" ticked for a build without a draft (the zips are then the run's artifacts).
+#
+# Before every release, move both pins below to the current main of open-mpc/mpc-vst-plugins.
+name: Release DJ Effects
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, the same as dj-effects/plugin.json (e.g. 1.1.0)
+        required: true
+      dry_run:
+        description: Build and package only, no draft release
+        type: boolean
+        default: true
+
+jobs:
+  release:
+    uses: open-mpc/mpc-vst-plugins/.github/workflows/vst-release.yml@ec87919e20c9a95542b0d77929438df4f8eddcaa
+    permissions: { contents: write }
+    with:
+      tools_ref: ec87919e20c9a95542b0d77929438df4f8eddcaa
+      tag: dj-effects-v${{ inputs.version }}
+      version: ${{ inputs.version }}
+      sdk_project: dj-effects
+      plugin_id: dj-effects
+      license: MIT
+      about: One-knob DJ effects for the MPC - filter, space, dub echo, roll, tape stop and six more on a single Macro knob.
+      dry_run: ${{ inputs.dry_run }}
