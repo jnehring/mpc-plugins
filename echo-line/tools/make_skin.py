@@ -696,10 +696,10 @@ def tab_echo():
     first = len(C)
     C += radio("routing", P_ROUTING, 584, 18, 150, 92, ["Insert", "Send"], 21)
     C += toggle("freeze", P_FREEZE, 896, 18, 170, 92, "Freeze", ice=True)
-    C += toggle("throw", P_THROW, 1078, 18, 178, 92, "Throw", momentary=True)
+    C += toggle("throw", P_THROW, 1078, 18, 178, 92, "Throw")
     # time value, Tap, Grid
     C.append(value("time value", rect(24, 120, 720, 82), P_TIME, 52))
-    C += toggle("tap", P_TAP, 760, 120, 150, 80, "Tap", momentary=True)
+    C += toggle("tap", P_TAP, 760, 120, 150, 80, "Tap")
     C.append(text("grid caption", rect(914, 120, 66, 80), "Grid", 15, GREY, "right verticallyCentred"))
     C += radio("grid", P_GRID, 988, 120, 134, 80, ["Free", "Sync"], 19)
     # the Time line: marks for the tempo, decade labels, ranges, the cursor
@@ -808,9 +808,9 @@ def tab_loop():
                    handle="WithPrefix[LOOP ]/Parameter %d" % P_TIME))
     # Capture glows amber while armed (a film strip on Loop State), then the three keys
     C.append(image("armed glow", rect(CAP_X - 8, CAP_Y - 8, CAP_W + 16, CAP_H + 16), "capture_glow.png", "Parameter %d" % P_LOOPSTATE, 5))
-    C += toggle("capture", P_CAPTURE, CAP_X, CAP_Y, CAP_W, CAP_H, "Capture", momentary=True)
+    C += toggle("capture", P_CAPTURE, CAP_X, CAP_Y, CAP_W, CAP_H, "Capture")
     C += toggle("freeze", P_FREEZE, 904, 18, 170, 92, "Freeze", ice=True)
-    C += toggle("throw", P_THROW, 1086, 18, 170, 92, "Throw", momentary=True)
+    C += toggle("throw", P_THROW, 1086, 18, 170, 92, "Throw")
     # the loop window: one slider per Length, each with a thumb of that width
     for i, _ in enumerate(WINDOW_FRACS):
         C.append(instance("Position %d" % i, "window%d" % i, P_POSITION, rect(LOOPBAR_X, LOOPBAR_Y, LOOPBAR_W, LOOPBAR_H),

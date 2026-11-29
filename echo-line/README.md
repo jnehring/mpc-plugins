@@ -30,7 +30,7 @@ Hiss and clock noise only sit under the echoes: with nothing in the delay the ou
 - **Insert:** Mix crossfades dry and wet (equal power).
 - **Send:** the dry signal stays at full level on the same track; the Mix knob becomes Send (`-inf .. +6 dB`, 50 % = 0 dB) and sets what goes into the delay. Closing it lets the echoes ring out.
 - **Return:** the level of the echoes (50 % = 0 dB). On the LOOP page it is called Level.
-- **Throw** (held): opens the send to 0 dB while you hold it. In Freeze it overdubs into the loop.
+- **Throw**: tap it on and the send opens to 0 dB (the key lights red); tap it off again. In Freeze it overdubs into the loop.
 - **Freeze:** closes the input and switches Feedback to 100 %. You see the knob jump; turn it down to let the frozen echoes fade. Switching Freeze off gives the old Feedback back.
 - **Feedback** goes to 150 %. Above 100 % the delay builds up and distorts more and more; a soft limit in the feedback keeps it below 0 dBFS.
 - **Low Cut** and **Damping** sit in the feedback (every repeat gets thinner or darker). In Freeze they act on the loop's output instead.
@@ -46,7 +46,7 @@ Hiss and clock noise only sit under the echoes: with nothing in the delay the ou
 5. Then Freeze switches on by itself and Feedback goes to 100 %. If the MPC plays, the loop starts on the next 1/16 of the song. **LOOP**.
 6. Reshape it: **Pitch** (-24 .. +24 st, length unchanged), **Speed** (tape speed -2 .. +2, rests on ±1/2, ±1, ±2; 1/2 is an octave down and twice as long, negative plays backwards), **Voices** (Oct, 5th, Major, Minor, Sus, Oct+5) with **Voice Mix**, **Length** (the window: Full, 1/2 .. 1/32 of the loop, for stutters) and **Position** (where the window sits). The machine still colours it: Tape with Wobble makes it wobble.
 7. **Level** sets its volume; **Feedback** below 100 % makes it fade a little with every pass.
-8. Hold **Throw** to add a second scream on top (**OVERDUB**). Tap **Capture** again to replace the loop. Switch **Freeze** off to let it ring out with the old Feedback.
+8. Switch **Throw** on to add a second scream on top (**OVERDUB**), and off again. Tap **Capture** again to replace the loop. Switch **Freeze** off to let it ring out with the old Feedback.
 
 **FX Pos:** `Out` applies Pitch and Voices to what you hear. `Loop` puts them into the feedback, so they add up with every pass (+3 becomes a rising arpeggio). This works in the running delay and, at Speed ±1, in the frozen loop.
 
@@ -70,10 +70,10 @@ The order, the ids and the order of the machines are fixed: projects save them. 
 | 14 | Spread | 0 .. 100 % | 50 % | row 4, knob 3 |
 | 15 | Duck | 0 .. 100 % | 0 % | row 4, knob 4 |
 | 16 | Freeze | Off, On | Off | key |
-| 17 | Throw | Off, On while held | Off | key |
-| 18 | Tap | Off, On while held | Off | key |
+| 17 | Throw | Off, On (tap on, tap off) | Off | key |
+| 18 | Tap | Off, On (the plugin switches it off after 0.15 s) | Off | key |
 | 19 | Tempo | 60 .. 200 BPM, display only, set by the plugin | | |
-| 20 | Capture | Off, On while held | Off | key |
+| 20 | Capture | Off, On (the plugin switches it off after 0.15 s) | Off | key |
 | 21 | Length | Full, 1/2, 1/4, 1/8, 1/16, 1/32 | Full | LOOP |
 | 22 | Position | 0 .. 100 % | 0 % | LOOP |
 | 23 | Pitch | -24 .. +24 st | 0 | LOOP |
@@ -122,7 +122,7 @@ It needs Python 3 with numpy, and the SDK next to this folder for the kit's knob
 These work in the host simulator but depend on how MPC OS behaves:
 
 - The plugin writes some parameters itself and tells the MPC (Feedback on Freeze, Color 1-4 on a machine change, Time and Grid after Tap, Freeze after a capture, Tempo and Loop State). It does this from the audio thread, once per change. Check that the knobs and the screen follow, and that nothing stutters.
-- Throw, Tap and Capture are buttons bound to `ResetOnGestureEnd/Parameter N` with `gestureBehaviour: Hold`, meant to be on only while touched.
+- Throw, Tap and Capture are plain switches. A key that is on only while held (`ResetOnGestureEnd` with `gestureBehaviour: Hold`) did not work on an MPC Live II with MPC OS 3.10.1, so Throw latches and the plugin switches Tap and Capture off again itself.
 - The Time line (grip and red line) and the loop window are `TrackAndThumb` sliders; check that they sit where the value is, and that the keys (now 80 to 92 px high) are easy to hit.
 - The marks film strip is 1232 x 84 px x 71 frames (about 29 MB once decoded).
 

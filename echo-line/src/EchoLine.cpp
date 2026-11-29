@@ -55,10 +55,10 @@ enum ParamIndex
     kSpread,       // %, 0..100
     kDuck,         // %, 0..100
     kFreeze,       // switch
-    kThrow,        // momentary (the skin resets it when the finger lifts)
-    kTap,          // momentary
+    kThrow,        // switch: tap on, tap off
+    kTap,          // key: the plugin switches it off again after 0.15 s
     kTempo,        // display only: the MPC tempo, picks the frame of the Time scale
-    kCapture,      // momentary
+    kCapture,      // key: the plugin switches it off again after 0.15 s
     kLength,       // choice: the loop window
     kPosition,     // %, 0..100
     kPitch,        // semitones -24..24
@@ -375,6 +375,11 @@ private:
             lastFreeze_ = freeze;
         }
 
+        // Tap and Capture are keys: whatever the screen does, the plugin switches them off
+        // 0.15 s after they went on (the short flash is the feedback on the screen).
+        releaseKey(kTap, tapHeld_, numFrames);
+        releaseKey(kCapture, captureHeld_, numFrames);
+
         // Tap: Time = the mean of the last tap intervals, Grid to Free.
         sinceTap_ += numFrames;
         if (risingEdge(kTap, lastTap_))
@@ -396,6 +401,13 @@ private:
             }
             sinceTap_ = 0.0;
         }
+    }
+
+    void releaseKey(int index, int& held, int numFrames)
+    {
+        if (!getBool(index)) { held = 0; return; }
+        held += numFrames;
+        if (held > (int)(0.15f * sampleRate_)) { writeParam(index, 0.0f); held = 0; }
     }
 
     // Time in ms for a position, snapped to the nearest mark with Grid = Sync.
@@ -493,7 +505,7 @@ private:
     bool lastFreeze_ = false, lastTap_ = false, lastCapture_ = false;
     float feedbackBeforeFreeze_ = 40.0f;
     double taps_[4] = {}, sinceTap_ = 1e9;
-    int tapCount_ = 0;
+    int tapCount_ = 0, tapHeld_ = 0, captureHeld_ = 0;
     Mark snapped_;
     bool snappedValid_ = false;
 

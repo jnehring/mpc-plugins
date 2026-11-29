@@ -4804,8 +4804,8 @@
                   "offImage": "clear_194x108.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 1,
-                  "handleName": "ResetOnGestureEnd/Parameter 17",
-                  "gestureBehaviour": "Hold"
+                  "handleName": "Parameter 17",
+                  "gestureBehaviour": "Instant"
                 }
               },
               "handle remapping": {
@@ -4834,8 +4834,8 @@
                   "offImage": "clear_166x96.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 1,
-                  "handleName": "ResetOnGestureEnd/Parameter 18",
-                  "gestureBehaviour": "Hold"
+                  "handleName": "Parameter 18",
+                  "gestureBehaviour": "Instant"
                 }
               },
               "handle remapping": {
@@ -8164,8 +8164,8 @@
                   "offImage": "clear_256x108.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 1,
-                  "handleName": "ResetOnGestureEnd/Parameter 20",
-                  "gestureBehaviour": "Hold"
+                  "handleName": "Parameter 20",
+                  "gestureBehaviour": "Instant"
                 }
               },
               "handle remapping": {
@@ -8222,8 +8222,8 @@
                   "offImage": "clear_186x108.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 1,
-                  "handleName": "ResetOnGestureEnd/Parameter 17",
-                  "gestureBehaviour": "Hold"
+                  "handleName": "Parameter 17",
+                  "gestureBehaviour": "Instant"
                 }
               },
               "handle remapping": {

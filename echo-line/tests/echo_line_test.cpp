@@ -400,6 +400,14 @@ void testFreezeAndColours()
     }
     {
         Rig rig;
+        rig.fx.set(kCapture, 1.0f);
+        rig.run(silence(0.1));
+        const bool stillOn = rig.fx.getBool(kCapture);
+        rig.run(silence(0.2));
+        check(stillOn && !rig.fx.getBool(kCapture), "Capture switches itself off again after 0.15 s (Tap likewise)");
+    }
+    {
+        Rig rig;
         const Stereo out = rig.run(silence(2.0), [&](int, size_t start) {
             const size_t t1 = (size_t)(0.3 * kSr), t2 = t1 + (size_t)(0.43 * kSr), t3 = t2 + (size_t)(0.43 * kSr);
             bool down = false;
