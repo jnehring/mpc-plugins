@@ -4804,7 +4804,7 @@
                   "offImage": "clear_194x108.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 1,
-                  "handleName": "Parameter 17",
+                  "handleName": "ResetOnGestureEnd/Parameter 17",
                   "gestureBehaviour": "Instant"
                 }
               },
@@ -8222,7 +8222,7 @@
                   "offImage": "clear_186x108.png",
                   "buttonId": 1,
                   "numButtonsInGroup": 1,
-                  "handleName": "Parameter 17",
+                  "handleName": "ResetOnGestureEnd/Parameter 17",
                   "gestureBehaviour": "Instant"
                 }
               },

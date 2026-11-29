@@ -664,8 +664,10 @@ def toggle(name, param, x, y, w, h, caption, img_on=None, momentary=False, only=
         ICE_SIZES.add((w, h))
         img_on = "btn_%dx%d_ice.png" % (w, h)
     handle = ("ResetOnGestureEnd/Parameter %d" % param) if momentary else "Parameter %d" % param
+    # A momentary key (Throw) is an Instant button whose handle snaps back to the default when
+    # the finger lifts. "Hold" did not work on an MPC Live II; Akai's own skins only use Instant.
     return key(name, x, y, w, h, off, img_on or on, when(param, 1, 2), caption, 19, handle, 1, 1,
-               gesture="Hold" if momentary else "Instant", only=only)
+               gesture="Instant", only=only)
 
 
 def knob_cards(names, params, y, colour_names=None, bipolar=()):
@@ -696,7 +698,7 @@ def tab_echo():
     first = len(C)
     C += radio("routing", P_ROUTING, 584, 18, 150, 92, ["Insert", "Send"], 21)
     C += toggle("freeze", P_FREEZE, 896, 18, 170, 92, "Freeze", ice=True)
-    C += toggle("throw", P_THROW, 1078, 18, 178, 92, "Throw")
+    C += toggle("throw", P_THROW, 1078, 18, 178, 92, "Throw", momentary=True)
     # time value, Tap, Grid
     C.append(value("time value", rect(24, 120, 720, 82), P_TIME, 52))
     C += toggle("tap", P_TAP, 760, 120, 150, 80, "Tap")
@@ -810,7 +812,7 @@ def tab_loop():
     C.append(image("armed glow", rect(CAP_X - 8, CAP_Y - 8, CAP_W + 16, CAP_H + 16), "capture_glow.png", "Parameter %d" % P_LOOPSTATE, 5))
     C += toggle("capture", P_CAPTURE, CAP_X, CAP_Y, CAP_W, CAP_H, "Capture")
     C += toggle("freeze", P_FREEZE, 904, 18, 170, 92, "Freeze", ice=True)
-    C += toggle("throw", P_THROW, 1086, 18, 170, 92, "Throw")
+    C += toggle("throw", P_THROW, 1086, 18, 170, 92, "Throw", momentary=True)
     # the loop window: one slider per Length, each with a thumb of that width
     for i, _ in enumerate(WINDOW_FRACS):
         C.append(instance("Position %d" % i, "window%d" % i, P_POSITION, rect(LOOPBAR_X, LOOPBAR_Y, LOOPBAR_W, LOOPBAR_H),

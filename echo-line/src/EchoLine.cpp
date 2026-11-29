@@ -55,7 +55,7 @@ enum ParamIndex
     kSpread,       // %, 0..100
     kDuck,         // %, 0..100
     kFreeze,       // switch
-    kThrow,        // switch: tap on, tap off
+    kThrow,        // momentary: on while the key is held (the skin resets it when the finger lifts)
     kTap,          // key: the plugin switches it off again after 0.15 s
     kTempo,        // display only: the MPC tempo, picks the frame of the Time scale
     kCapture,      // key: the plugin switches it off again after 0.15 s
@@ -171,6 +171,7 @@ public:
         lastMachine_ = clampMachine(getInt(kMachine));
         for (int i = 0; i < 4; ++i) colorMemory_[lastMachine_][i] = get(kColor1 + i);
         lastFreeze_ = getBool(kFreeze);
+        lastThrow_ = getBool(kThrow); throwMovedSend_ = false;
         lastTap_ = getBool(kTap);
         lastCapture_ = getBool(kCapture);
         tapCount_ = 0; sinceTap_ = 1e9;
@@ -375,6 +376,16 @@ private:
             lastFreeze_ = freeze;
         }
 
+        // Throw: with Routing = Send the Send knob shows 0 dB while Throw is held, and gets
+        // its old value back afterwards.
+        const bool thr = getBool(kThrow);
+        if (thr != lastThrow_)
+        {
+            if (thr && getInt(kRouting) == kSend) { sendBeforeThrow_ = get(kMix); throwMovedSend_ = true; writeParam(kMix, 50.0f); }
+            else if (!thr && throwMovedSend_) { writeParam(kMix, sendBeforeThrow_); throwMovedSend_ = false; }
+            lastThrow_ = thr;
+        }
+
         // Tap and Capture are keys: whatever the screen does, the plugin switches them off
         // 0.15 s after they went on (the short flash is the feedback on the screen).
         releaseKey(kTap, tapHeld_, numFrames);
@@ -503,7 +514,8 @@ private:
     float colorMemory_[kNumMachines][4] = {};
     int lastMachine_ = kTape;
     bool lastFreeze_ = false, lastTap_ = false, lastCapture_ = false;
-    float feedbackBeforeFreeze_ = 40.0f;
+    float feedbackBeforeFreeze_ = 40.0f, sendBeforeThrow_ = 0.0f;
+    bool lastThrow_ = false, throwMovedSend_ = false;
     double taps_[4] = {}, sinceTap_ = 1e9;
     int tapCount_ = 0, tapHeld_ = 0, captureHeld_ = 0;
     Mark snapped_;

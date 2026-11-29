@@ -300,6 +300,17 @@ void testRouting()
         const double second = rmsDb(out.l, (size_t)(1.7 * kSr), (size_t)(1.75 * kSr));
         check(first < -80.0 && second > -30.0, fmt("Throw: first phrase not echoed (%.0f dB), the thrown one is (%.0f dB)", first, second));
     }
+    {
+        // Throw shows the Send at 0 dB while held and gives the old value back
+        Rig rig([](EchoLine& fx) { fx.set(kRouting, (float)kSend); fx.set(kMix, 0.0f); });
+        rig.fx.set(kThrow, 1.0f);
+        rig.run(silence(0.05));
+        const float during = rig.fx.get(kMix);
+        rig.fx.set(kThrow, 0.0f);
+        rig.run(silence(0.05));
+        check(std::lround(during) == 50 && std::lround(rig.fx.get(kMix)) == 0,
+              fmt("Throw held: Send shows 0 dB (%.0f %%), released: back to -inf (%.0f %%)", during, rig.fx.get(kMix)));
+    }
 }
 
 void testStability()
