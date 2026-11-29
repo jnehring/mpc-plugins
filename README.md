@@ -8,6 +8,7 @@ Open-source plugins for Akai MPC standalone hardware (MPC Live, Live II, One, X,
 | --- | --- | --- |
 | [DJ Effects](dj-effects/) | Insert effect | One Macro knob in the style of the one-knob effects on DJ mixers. The centre is off, and turning the knob either way takes the effect from subtle to extreme. Eleven modes: DJ Filter, Space, Dub Echo, Noise, Crush, Gate, Roll, Jet, Barber Pole, Wash Out, Tape Stop. Echo, gate and roll follow the MPC's tempo. |
 | [Echo Line](echo-line/) | Insert effect | A delay whose time is one line from 1 ms to 10 s, with the note values of the current tempo marked on it. Six machines (Digital, Tape, BBD, Lo-Fi, Reverse, Shimmer), Insert or Send on one track, Freeze, Throw and Tap, and a LOOP page that captures a short piece, freezes it and reshapes it with Pitch, Speed, Voices, Length and Position. |
+| [Boom 808](boom-808/) | Instrument | A monophonic synthesizer for modern 808 basses. Twelve Types from Clean to Crushed, slides from overlapping notes, punch, click and drive with a clean sub underneath, and a built-in duck for the kick. Not for the MPC Sample, which loads only effects. |
 
 Each plugin has its own folder with its own README (parameters, modes, design notes) and tests.
 
@@ -19,7 +20,7 @@ You need MPC OS 3.10.1 or later.
 2. From this repository's [Releases](https://github.com/jnehring/mpc-plugins/releases), download `<Name>-<version>-mpc-sdk.zip`. The same zip works on every MPC.
 3. Unzip it. You get one folder, for example `Jan Nehring - VST - DJ Effects`.
 4. Copy that folder into a folder named `VST2 Plugins` at the top level of a drive the MPC uses: an SD card, a USB stick or the internal drive. Create `VST2 Plugins` if it does not exist.
-5. Restart the MPC. When you add an insert effect, the plugin is listed under **External Plugins**.
+5. Restart the MPC. Effects are listed under **External Plugins** when you add an insert effect; instruments when you choose the plugin of a plugin track.
 
 To update, replace the folder with the new one and restart. On a track that already uses the plugin, remove it and add it again so the new version loads.
 
