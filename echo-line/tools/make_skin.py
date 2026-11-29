@@ -5,8 +5,8 @@ The design is spec/ui-mockup.html: three pages on the function keys.
 
     ECHO  the machine as a headline (tap: six machine tiles), Insert/Send, Freeze, Throw,
           the time value, Tap, Grid, the Time line with the note marks for the current
-          tempo, and Feedback, Mix/Send and the four colours of the machine.
-    TONE  Low Cut, Damping, Return, Duck, Stereo, Spread, Routing.
+          tempo (a grip you drag, and a red line that sits on the snapped time), and Feedback, Mix/Send and the four colours of the machine.
+    TONE  three panels: Low Cut and Damping (the feedback), Return and Duck, Stereo and Spread.
     LOOP  the loop state, Capture, Freeze, Throw, the loop window (Length, Position),
           FX Pos, and Pitch, Speed, Voices, Voice Mix, Feedback, Level.
 
@@ -40,6 +40,7 @@ P_COLOR = [4, 5, 6, 7]
 P_GRID, P_LOWCUT, P_DAMPING, P_RETURN, P_ROUTING, P_STEREO, P_SPREAD, P_DUCK = 8, 9, 10, 11, 12, 13, 14, 15
 P_FREEZE, P_THROW, P_TAP, P_TEMPO, P_CAPTURE = 16, 17, 18, 19, 20
 P_LENGTH, P_POSITION, P_PITCH, P_SPEED, P_VOICES, P_VOICEMIX, P_FXPOS, P_LOOPSTATE = 21, 22, 23, 24, 25, 26, 27, 28
+P_TIMELINE = 29   # display only: where the red line sits (snapped with Grid = Sync)
 
 MACHINES = [
     # name,     colour,                 colour names
@@ -78,8 +79,7 @@ MARKS_Y, MARKS_H = 210, 84          # the film strip with the note marks
 TRACK_Y, TRACK_H = 300, 12
 TEMPO_MIN, TEMPO_MAX, TEMPO_STEP = 60, 200, 2
 TEMPO_FRAMES = (TEMPO_MAX - TEMPO_MIN) // TEMPO_STEP + 1
-THUMB_W, THUMB_H = 32, 140          # the red time cursor
-RANGES = [("COMB", 1, 10), ("DOUBLER", 10, 50), ("SLAP", 50, 150), ("RHYTHM", 150, 4000), ("LONG", 4000, 10000)]
+THUMB_W, THUMB_H = 32, 140          # the red line, and the grip you drag
 
 # ---- cards ---------------------------------------------------------------------------------
 CARD_Y, CARD_H = 420, 186
@@ -88,7 +88,7 @@ def card_x(i): return 24 + i * (CARD_W + CARD_GAP)
 
 MENU = "Local/2/machineMenu"         # UI-only: 0 = controls, 1 = machine tiles
 OPEN, CLOSED = "IndexedEnabling/1/2/" + MENU, "IndexedEnabling/0/2/" + MENU
-HEAD_X, HEAD_Y, HEAD_W, HEAD_H = 24, 14, 600, 100
+HEAD_X, HEAD_Y, HEAD_W, HEAD_H = 24, 14, 540, 100
 CHEV_R = 28
 
 
@@ -246,10 +246,6 @@ def background_echo():
             for k in range(2, 10):
                 mx = x_of(pos_of_ms(k * 10 ** dec))
                 stroke(im, [(mx, TRACK_Y + 16), (mx, TRACK_Y + (28 if k == 5 else 24))], 1.5, (0x4A, 0x47, 0x4F))
-    # range bands
-    for name, a, b in RANGES:
-        x0, x1 = x_of(pos_of_ms(a)), x_of(pos_of_ms(b))
-        im.paint(cov(sd_rrect(im, x0 + 2, 372, x1 - x0 - 4, 4, 2)), (0x33, 0x30, 0x38))
     for i in range(6):
         card(im, card_x(i), CARD_Y, CARD_W, CARD_H)
     return im
@@ -292,16 +288,27 @@ def draw_marks():
     return frames
 
 
-def draw_thumb():
+def draw_line():
+    """The red line: where the time you hear sits (snapped to the mark with Grid = Sync)."""
     im = Img(THUMB_W, THUMB_H)
     c = THUMB_W / 2
     for k in (5, 4, 3, 2):
         stroke(im, [(c, 4), (c, THUMB_H - 4)], 4 + 2 * k, (0xFF, 0x2D, 0x5F), 0.06)
     stroke(im, [(c, 4), (c, THUMB_H - 4)], 4, (0xFF, 0x2D, 0x5F))
-    ty = TRACK_Y + TRACK_H / 2 - MARKS_Y        # the cap sits on the track
+    ty = TRACK_Y + TRACK_H / 2 - MARKS_Y
+    im.paint(cov(sd_circle(im, c, ty, 7)), (0xFF, 0x2D, 0x5F))
+    return im
+
+
+def draw_grip():
+    """The grip you drag (follows the finger and the Q-Link; the red line snaps)."""
+    im = Img(THUMB_W, THUMB_H)
+    c = THUMB_W / 2
+    ty = TRACK_Y + TRACK_H / 2 - MARKS_Y
     im.paint(cov(sd_rrect(im, c - 15, ty - 17, 30, 34, 6)), (0x0D, 0x0C, 0x0E))
     im.paint(cov(sd_rrect(im, c - 14, ty - 16, 28, 32, 6)), (0xE7, 0xE5, 0xEA))
-    stroke(im, [(c, ty - 9), (c, ty + 9)], 3, (0xFF, 0x2D, 0x5F))
+    for dx in (-5, 0, 5):
+        stroke(im, [(c + dx, ty - 8), (c + dx, ty + 8)], 2, (0x8D, 0x8A, 0x92))
     return im
 
 
@@ -567,11 +574,16 @@ def definitions():
     timeline = component([action("Mouse Down", "Q-Link"), action("Double Click", "Show Overlay", "knob overlay"),
                           action("Enter Pressed", "Show Overlay", "knob overlay")], [
         focus_ring(TL_W + THUMB_W, THUMB_H),
-        entry("slider", "Slider", O([("version", 4), ("sliderType", "TrackAndThumb"), ("direction", "Horizontal"),
-                                     ("thumbImage", "time_thumb.png"), ("thumbTrackVisible", False),
-                                     ("revealedImage", "time_fill.png"), ("revealType", "Normal"), ("handleName", "Data")]),
+        entry("slider", "Slider", O([("version", 3), ("sliderType", "TrackAndThumb"), ("direction", "Horizontal"),
+                                     ("thumbImage", "time_grip.png"), ("thumbTrackVisible", False),
+                                     ("revealedImage", ""), ("handleName", "Data")]),
               rect(0, 0, TL_W + THUMB_W, THUMB_H), focus="No", show="Show")])
-    defs = [("header", header), ("knobCard", knob_card), ("knobCardBi", knob_card_bi), ("timeline", timeline),
+    timeline_line = component([], [
+        entry("slider", "Slider", O([("version", 4), ("sliderType", "TrackAndThumb"), ("direction", "Horizontal"),
+                                     ("thumbImage", "time_line.png"), ("thumbTrackVisible", False),
+                                     ("revealedImage", "time_fill.png"), ("revealType", "Normal"), ("handleName", "Data")]),
+              rect(0, 0, TL_W + THUMB_W, THUMB_H), focus="No", show="Show")], ignore=True)
+    defs = [("header", header), ("knobCard", knob_card), ("knobCardBi", knob_card_bi), ("timeline", timeline), ("timelineLine", timeline_line),
             ("knob overlay", knob_overlay("Unipolar")), ("knob overlay bipolar", knob_overlay("Bipolar"))]
     for i, frac in enumerate(WINDOW_FRACS):
         w = max(int(round(LOOPBAR_W * frac)), 24)
@@ -621,9 +633,15 @@ def radio(name, param, x, y, w, h, labels, size=19, only=None):
     return out
 
 
-def toggle(name, param, x, y, w, h, caption, img_on=None, momentary=False, only=None):
+ICE_SIZES = set()
+
+
+def toggle(name, param, x, y, w, h, caption, img_on=None, momentary=False, only=None, ice=False):
     BUTTON_SIZES.add((w, h))
     on, off = btn_images(w, h)
+    if ice:
+        ICE_SIZES.add((w, h))
+        img_on = "btn_%dx%d_ice.png" % (w, h)
     handle = ("ResetOnGestureEnd/Parameter %d" % param) if momentary else None
     return [button(name, param, (x, y, w, h), img_on or on, off, 1, 1, handle=handle,
                    gesture="Hold" if momentary else "Instant", only=only),
@@ -657,14 +675,14 @@ def tab_echo():
                       "left verticallyCentred", "Black", "Upper Case", only=when(P_MACHINE, i, NUM_MACHINES), handle="Parameter %d" % P_MACHINE))
     C.append(instance("Machine", "header", P_MACHINE, rect(HEAD_X, HEAD_Y, HEAD_W, HEAD_H)))
     first = len(C)
-    C += radio("routing", P_ROUTING, 660, 32, 120, 64, ["Insert", "Send"])
-    C += toggle("freeze", P_FREEZE, 916, 32, 150, 64, "Freeze", img_on="btn_150x64_ice.png")
-    C += toggle("throw", P_THROW, 1082, 32, 150, 64, "Throw", momentary=True)
+    C += radio("routing", P_ROUTING, 584, 18, 150, 92, ["Insert", "Send"], 21)
+    C += toggle("freeze", P_FREEZE, 896, 18, 170, 92, "Freeze", ice=True)
+    C += toggle("throw", P_THROW, 1078, 18, 178, 92, "Throw", momentary=True)
     # time value, Tap, Grid
-    C.append(value("time value", rect(24, 124, 760, 70), P_TIME, 52))
-    C += toggle("tap", P_TAP, 820, 134, 110, 52, "Tap", momentary=True)
-    C.append(text("grid caption", rect(944, 134, 70, 52), "Grid", 15, GREY, "right verticallyCentred"))
-    C += radio("grid", P_GRID, 1030, 134, 113, 52, ["Free", "Sync"], 17)
+    C.append(value("time value", rect(24, 120, 720, 82), P_TIME, 52))
+    C += toggle("tap", P_TAP, 760, 120, 150, 80, "Tap", momentary=True)
+    C.append(text("grid caption", rect(914, 120, 66, 80), "Grid", 15, GREY, "right verticallyCentred"))
+    C += radio("grid", P_GRID, 988, 120, 134, 80, ["Free", "Sync"], 19)
     # the Time line: marks for the tempo, decade labels, ranges, the cursor
     C.append(image("marks", rect(24, MARKS_Y, TL_W + 48, MARKS_H), "marks.png", "Parameter %d" % P_TEMPO, TEMPO_FRAMES))
     for dec, s in enumerate(["1 ms", "10 ms", "100 ms", "1 s", "10 s"]):
@@ -672,10 +690,10 @@ def tab_echo():
         just = "left" if dec == 0 else ("right" if dec == 4 else "horizontallyCentred")
         x0 = px - (0 if dec == 0 else (120 if dec == 4 else 60))
         C.append(text("decade %d" % dec, rect(x0, TRACK_Y + 38, 120, 28), s, 18, SUBTEXT, just + " verticallyCentred", "SemiBold", "Original"))
-    for name, a, b in RANGES:
-        x0, x1 = x_of(pos_of_ms(a)), x_of(pos_of_ms(b))
-        C.append(text("range " + name, rect(x0, 380, x1 - x0, 24), name, 14, DIM, "horizontallyCentred verticallyCentred"))
-    C.append(instance("Time", "timeline", P_TIME, rect(TL_X - THUMB_W / 2, MARKS_Y, TL_W + THUMB_W, THUMB_H)))
+    tl = rect(TL_X - THUMB_W / 2, MARKS_Y, TL_W + THUMB_W, THUMB_H)
+    C.append(entry("Time Line", "timelineLine", O([("version", 1), ("handleName", "Data")]), tl,
+                   remap=[("Data", "Parameter %d" % P_TIMELINE)], focus="No", show="Hide"))
+    C.append(instance("Time", "timeline", P_TIME, tl))
     # Feedback, Mix / Send, Color 1..4 (named and coloured per machine)
     C += knob_cards(["Feedback", "", "", "", "", ""], [P_FEEDBACK, P_MIX] + P_COLOR, CARD_Y)
     for r, s in ((0, "Mix"), (1, "Send")):
@@ -721,24 +739,31 @@ def add_condition(e, handle):
 
 
 # ---- TONE ------------------------------------------------------------------------------------
-TONE_ROW1_Y, TONE_ROW2_Y = 40, 280
-TONE_W = (1232 - 3 * 14) / 4
+# Three panels: the filters in the feedback, the echoes' level, stereo.
+PANEL_Y, PANEL_H = 96, 380
+PANELS = [(24, 404), (440, 404), (856, 400)]   # x, width
+
+
+def tone_panels():
+    return [(x, PANEL_Y, w, PANEL_H) for x, w in PANELS]
 
 
 def tab_tone():
     C = [image("background", rect(0, 0, 1280, 628), "bg_tone.png")]
-    for i, (nm, p) in enumerate([("Low Cut", P_LOWCUT), ("Damping", P_DAMPING), ("Return", P_RETURN), ("Duck", P_DUCK)]):
-        x = 24 + i * (TONE_W + 14) + (TONE_W - CARD_W) / 2
-        C.append(instance(nm, "knobCard", p, rect(x, TONE_ROW1_Y + 20, CARD_W, CARD_H)))
-        C.append(text(nm + " name", rect(x + 8, TONE_ROW1_Y + 124, CARD_W - 16, 30), nm, 16, GREY, "horizontallyCentred verticallyCentred"))
-    # Stereo, Spread, Routing
-    C.append(text("stereo caption", rect(48, TONE_ROW2_Y + 30, 400, 30), "Stereo", 16, GREY))
-    C += radio("stereo", P_STEREO, 48, TONE_ROW2_Y + 80, 150, 64, ["Mono", "Stereo", "Ping-Pong"], 18)
-    x = 24 + 2 * (TONE_W + 14) - 60
-    C.append(instance("Spread", "knobCard", P_SPREAD, rect(x, TONE_ROW2_Y + 10, CARD_W, CARD_H)))
-    C.append(text("spread name", rect(x + 8, TONE_ROW2_Y + 114, CARD_W - 16, 30), "Spread", 16, GREY, "horizontallyCentred verticallyCentred"))
-    C.append(text("routing caption", rect(904, TONE_ROW2_Y + 30, 300, 30), "Routing", 16, GREY))
-    C += radio("routing", P_ROUTING, 904, TONE_ROW2_Y + 80, 160, 64, ["Insert", "Send"], 18)
+    groups = [("Filter in the feedback", [("Low Cut", P_LOWCUT), ("Damping", P_DAMPING)]),
+              ("Echoes", [("Return", P_RETURN), ("Duck", P_DUCK)])]
+    for (title, knobs), (x, w) in zip(groups, PANELS):
+        C.append(text(title, rect(x + 24, PANEL_Y + 18, w - 48, 32), title, 16, GREY))
+        for k, (nm, p) in enumerate(knobs):
+            cx = x + 6 + k * (w - 12) / 2 + ((w - 12) / 2 - CARD_W) / 2
+            C.append(instance(nm, "knobCard", p, rect(cx, PANEL_Y + 110, CARD_W, CARD_H)))
+            C.append(text(nm + " name", rect(cx + 8, PANEL_Y + 214, CARD_W - 16, 30), nm, 16, GREY, "horizontallyCentred verticallyCentred"))
+    x, w = PANELS[2]
+    C.append(text("stereo caption", rect(x + 24, PANEL_Y + 18, w - 48, 32), "Stereo", 16, GREY))
+    C += radio("stereo", P_STEREO, x + 20, PANEL_Y + 66, 120, 84, ["Mono", "Stereo", "Ping-Pong"], 17)
+    cx = x + (w - CARD_W) / 2
+    C.append(instance("Spread", "knobCard", P_SPREAD, rect(cx, PANEL_Y + 168, CARD_W, CARD_H)))
+    C.append(text("spread name", rect(cx + 8, PANEL_Y + 272, CARD_W - 16, 30), "Spread", 16, GREY, "horizontallyCentred verticallyCentred"))
     return C
 
 
@@ -746,6 +771,7 @@ def tab_tone():
 LOOPBAR_X, LOOPBAR_Y, LOOPBAR_W, LOOPBAR_H = 24, 128, 1232, 170
 WINDOW_FRACS = [1, 1 / 2, 1 / 4, 1 / 8, 1 / 16, 1 / 32]
 LOOP_CARD_Y, LOOP_CARD_H = 412, CARD_H
+CAP_X, CAP_Y, CAP_W, CAP_H = 652, 18, 240, 92
 
 
 def tab_loop():
@@ -761,10 +787,10 @@ def tab_loop():
     C.append(value("loop length", rect(24, 86, 640, 32), P_TIME, 20, SUBTEXT, style="SemiBold",
                    handle="WithPrefix[LOOP ]/Parameter %d" % P_TIME))
     # Capture glows amber while armed (a film strip on Loop State), then the three keys
-    C.append(image("armed glow", rect(742, 24, 216, 80), "capture_glow.png", "Parameter %d" % P_LOOPSTATE, 5))
-    C += toggle("capture", P_CAPTURE, 750, 32, 200, 64, "Capture", momentary=True)
-    C += toggle("freeze", P_FREEZE, 962, 32, 140, 64, "Freeze", img_on="btn_140x64_ice.png")
-    C += toggle("throw", P_THROW, 1114, 32, 142, 64, "Throw", momentary=True)
+    C.append(image("armed glow", rect(CAP_X - 8, CAP_Y - 8, CAP_W + 16, CAP_H + 16), "capture_glow.png", "Parameter %d" % P_LOOPSTATE, 5))
+    C += toggle("capture", P_CAPTURE, CAP_X, CAP_Y, CAP_W, CAP_H, "Capture", momentary=True)
+    C += toggle("freeze", P_FREEZE, 904, 18, 170, 92, "Freeze", ice=True)
+    C += toggle("throw", P_THROW, 1086, 18, 170, 92, "Throw", momentary=True)
     # the loop window: one slider per Length, each with a thumb of that width
     for i, _ in enumerate(WINDOW_FRACS):
         C.append(instance("Position %d" % i, "window%d" % i, P_POSITION, rect(LOOPBAR_X, LOOPBAR_Y, LOOPBAR_W, LOOPBAR_H),
@@ -772,11 +798,11 @@ def tab_loop():
     C.append(text("start", rect(LOOPBAR_X + 10, LOOPBAR_Y + 4, 100, 20), "Start", 13, DIM))
     C.append(text("end", rect(LOOPBAR_X + LOOPBAR_W - 110, LOOPBAR_Y + 4, 100, 20), "End", 13, DIM, "right verticallyCentred"))
     # Length, Position value, FX Pos
-    C.append(text("length caption", rect(24, 316, 90, 52), "Length", 15, GREY))
-    C += radio("length", P_LENGTH, 114, 316, 84, 52, ["Full", "1/2", "1/4", "1/8", "1/16", "1/32"], 17)
-    C.append(value("position", rect(640, 316, 220, 52), P_POSITION, 22, handle="WithPrefix[POS ]/Parameter %d" % P_POSITION))
-    C.append(text("fx caption", rect(880, 316, 150, 52), "FX Pos", 15, GREY, "right verticallyCentred"))
-    C += radio("fxpos", P_FXPOS, 1044, 316, 106, 52, ["Out", "Loop"], 17)
+    C.append(text("length caption", rect(24, 308, 80, 80), "Length", 15, GREY))
+    C += radio("length", P_LENGTH, 108, 308, 96, 80, ["Full", "1/2", "1/4", "1/8", "1/16", "1/32"], 19)
+    C.append(value("position", rect(700, 308, 170, 80), P_POSITION, 22, handle="WithPrefix[POS ]/Parameter %d" % P_POSITION))
+    C.append(text("fx caption", rect(870, 308, 90, 80), "FX Pos", 15, GREY, "right verticallyCentred"))
+    C += radio("fxpos", P_FXPOS, 968, 308, 144, 80, ["Out", "Loop"], 19)
     # Pitch, Speed, Voices, Voice Mix, Feedback, Level
     names = ["Pitch", "Speed", "Voices", "Voice Mix", "Feedback", "Level"]
     C += knob_cards(names, [P_PITCH, P_SPEED, P_VOICES, P_VOICEMIX, P_FEEDBACK, P_RETURN], LOOP_CARD_Y, bipolar=(P_PITCH, P_SPEED))
@@ -805,7 +831,7 @@ def qlinks():
         return m
     echo = rows((P_TIME, P_FEEDBACK, P_MIX, P_MACHINE), tuple(P_COLOR), (P_GRID, P_LOWCUT, P_DAMPING, P_RETURN),
                 (P_ROUTING, P_STEREO, P_SPREAD, P_DUCK))
-    tone = rows((P_LOWCUT, P_DAMPING, P_RETURN, P_DUCK), (P_STEREO, P_SPREAD, P_ROUTING))
+    tone = rows((P_LOWCUT, P_DAMPING, P_RETURN, P_DUCK), (P_STEREO, P_SPREAD))
     loop = rows((P_PITCH, P_SPEED, P_LENGTH, P_POSITION), (P_VOICES, P_VOICEMIX, P_FEEDBACK, P_RETURN))
     to_o = lambda d: O([(k, d[k]) for k in sorted(d, key=lambda s: int(s.split()[1]))])
     maps = [O([("Tab", t), ("SubTab", 1), ("Bank Direction", "RowTopDown"), ("Q-Links", to_o(m))])
@@ -824,28 +850,24 @@ def main():
     qlinks_text = qlinks()
     write_png(os.path.join(OUT, "bg_echo.png"), background_echo())
     write_png(os.path.join(OUT, "bg_plain.png"), background_plain([]))
-    tone_cards = []
-    for i in range(4):
-        tone_cards.append((24 + i * (TONE_W + 14), TONE_ROW1_Y, TONE_W, 230))
-    tone_cards += [(24, TONE_ROW2_Y, 2 * TONE_W - 80, 230), (24 + 2 * TONE_W - 70, TONE_ROW2_Y, TONE_W + 14 + 50, 230),
-                   (24 + 3 * (TONE_W + 14) - 20, TONE_ROW2_Y, TONE_W + 20, 230)]
-    write_png(os.path.join(OUT, "bg_tone.png"), background_plain(tone_cards))
+    write_png(os.path.join(OUT, "bg_tone.png"), background_plain(tone_panels()))
     write_png(os.path.join(OUT, "bg_loop.png"), loop_background())
     write_png(os.path.join(OUT, "marks.png"), strip(draw_marks()))
-    write_png(os.path.join(OUT, "time_thumb.png"), draw_thumb())
+    write_png(os.path.join(OUT, "time_line.png"), draw_line())
+    write_png(os.path.join(OUT, "time_grip.png"), draw_grip())
     write_png(os.path.join(OUT, "time_fill.png"), draw_track_fill())
     write_png(os.path.join(OUT, "chevrons.png"), strip([draw_chevron(m[1]) for m in MACHINES]))
     for w, h in sorted(BUTTON_SIZES):
         on, off = btn_images(w, h)
         write_png(os.path.join(OUT, on), draw_button(w, h, "on"))
         write_png(os.path.join(OUT, off), draw_button(w, h, "off"))
-    write_png(os.path.join(OUT, "btn_150x64_ice.png"), draw_button(150, 64, "ice"))
-    write_png(os.path.join(OUT, "btn_140x64_ice.png"), draw_button(140, 64, "ice"))
+    for w, h in sorted(ICE_SIZES):
+        write_png(os.path.join(OUT, "btn_%dx%d_ice.png" % (w, h)), draw_button(w, h, "ice"))
     glow = []
     for state in range(5):
-        im = Img(216, 80)
+        im = Img(CAP_W + 16, CAP_H + 16)
         if state == 1:
-            sd = sd_rrect(im, 8, 8, 200, 64, 8)
+            sd = sd_rrect(im, 8, 8, CAP_W, CAP_H, 8)
             for k in range(8, 0, -1):
                 im.paint(cov(sd - k), (0xFF, 0xC2, 0x4A), 0.10)
             im.paint(cov(sd), (0xFF, 0xC2, 0x4A))

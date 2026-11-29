@@ -6,7 +6,7 @@ A delay for Akai MPC standalone hardware, by Jan Nehring. Its time is one contin
 
 - **1 ms to 10 s, piecewise logarithmic.** 50 ms to 4 s, where the musical note values live, gets 68 % of the travel; 1 to 10 ms and 10 to 50 ms get 8 % and 12 %, 4 to 10 s gets 12 %. Inside each segment a doubling of the time is always the same distance (about 11 % in the middle segment).
 - **Marks:** every note value from 1/64 to 4/1, straight, dotted (D) and triplet (T), at the MPC's tempo. They move when the tempo changes.
-- **Grid:** `Free` turns smoothly; `Sync` snaps Time to the nearest mark (with a little hysteresis) and follows tempo changes. Without a tempo from the MPC, 120 BPM is used.
+- **Grid:** `Free` turns smoothly; `Sync` snaps Time to the nearest mark (with a little hysteresis) and follows tempo changes. On the screen the red line sits on the snapped mark, while the grey grip follows your finger and the Q-Link, so turning on always reaches the next mark. Without a tempo from the MPC, 120 BPM is used.
 - **Tap:** tap the Tap key; Time becomes the mean of the last up to four intervals and Grid switches to Free. A pause of more than 2 s starts over.
 - **Value text:** `1/8D 375 ms` on a mark, otherwise `263 ms`; below 100 ms with one decimal, from 1 s in seconds.
 
@@ -32,7 +32,7 @@ Hiss and clock noise only sit under the echoes: with nothing in the delay the ou
 - **Return:** the level of the echoes (50 % = 0 dB). On the LOOP page it is called Level.
 - **Throw** (held): opens the send to 0 dB while you hold it. In Freeze it overdubs into the loop.
 - **Freeze:** closes the input and switches Feedback to 100 %. You see the knob jump; turn it down to let the frozen echoes fade. Switching Freeze off gives the old Feedback back.
-- **Feedback** goes to 110 %. Above 100 % the delay builds up; a soft limit in the feedback keeps it below 0 dBFS.
+- **Feedback** goes to 150 %. Above 100 % the delay builds up and distorts more and more; a soft limit in the feedback keeps it below 0 dBFS.
 - **Low Cut** and **Damping** sit in the feedback (every repeat gets thinner or darker). In Freeze they act on the loop's output instead.
 - **Duck:** the echoes step back while the input plays.
 - **Stereo:** Mono, Stereo (Spread moves the right time by -50 .. +50 %) or Ping-Pong (Spread is the width).
@@ -57,7 +57,7 @@ The order, the ids and the order of the machines are fixed: projects save them. 
 | # | Name | Range | Default | Q-Link (ECHO page and Program mode) |
 | --- | --- | --- | --- | --- |
 | 0 | Time | position 0 .. 1 on the line (1 ms .. 10 s) | 1/8D (375 ms at 120 BPM) | row 1, knob 1 |
-| 1 | Feedback | 0 .. 110 % | 40 % | row 1, knob 2 |
+| 1 | Feedback | 0 .. 150 % | 40 % | row 1, knob 2 |
 | 2 | Mix / Send | Insert: 0 .. 100 % wet. Send: -inf .. +6 dB | 30 % | row 1, knob 3 |
 | 3 | Machine | Digital, Tape, BBD, Lo-Fi, Reverse, Shimmer | Tape | row 1, knob 4 |
 | 4-7 | Color 1-4 | 0 .. 100 %, meaning per machine | per machine | row 2 |
@@ -82,8 +82,9 @@ The order, the ids and the order of the machines are fixed: projects save them. 
 | 26 | Voice Mix | 0 .. 100 % | 50 % | LOOP |
 | 27 | FX Pos | Out, Loop | Out | key |
 | 28 | Loop State | Empty, Armed, Rec, Loop, Overdub; display only, set by the plugin | Empty | |
+| 29 | Time Line | position 0 .. 1; display only, set by the plugin: the time you hear (snapped with Sync) | | |
 
-The Q-Links follow the page. ECHO and Program mode: the four rows above. TONE: Low Cut, Damping, Return, Duck on the top row; Stereo, Spread, Routing below. LOOP: Pitch, Speed, Length, Position on the top row; Voices, Voice Mix, Feedback, Level below.
+The Q-Links follow the page. ECHO and Program mode: the four rows above. TONE: Low Cut, Damping, Return, Duck on the top row; Stereo and Spread below. LOOP: Pitch, Speed, Length, Position on the top row; Voices, Voice Mix, Feedback, Level below.
 
 MPC Sample (Knob FX): Time, Feedback, Mix; with SHIFT Machine, Grid, Damping.
 
@@ -93,8 +94,8 @@ Built-in programs: Tape Echo 1/8D, Dub Throw, Slapback, BBD Chorus Echo, Digital
 
 Three pages on the function keys, all texts in English:
 
-- **ECHO:** the machine as a large headline in its colour; a tap opens six machine tiles. Insert/Send, Freeze and Throw beside it. Below: the time value, Tap and Grid, the Time line (marks, decades, the five ranges Comb, Doubler, Slap, Rhythm, Long, and a red cursor you drag sideways), then Feedback, Mix/Send and the four colours named for the machine.
-- **TONE:** Low Cut, Damping, Return, Duck, Stereo, Spread, Routing.
+- **ECHO:** the machine as a large headline in its colour; a tap opens six machine tiles. Insert/Send, Freeze and Throw beside it. Below: the time value, Tap and Grid, the Time line (marks, decades, a grey grip you drag sideways and a red line on the time you hear), then Feedback, Mix/Send and the four colours named for the machine.
+- **TONE:** three panels: Filter in the feedback (Low Cut, Damping), Echoes (Return, Duck), Stereo (Mono / Stereo / Ping-Pong and Spread). Routing lives on ECHO only.
 - **LOOP:** the state in large letters (EMPTY, ARMED, REC, LOOP, OVERDUB), the loop length, Capture, Freeze and Throw; the loop bar with the window (Length, Position; drag it sideways); Length and FX Pos keys; Pitch, Speed, Voices, Voice Mix, Feedback, Level.
 
 The skin is hand-written: `tools/make_skin.py` draws every image and writes `skins/TUI.json` and `skins/Q-Links.json`; `build.py` copies `skins/` into the plugin unchanged. The note marks are a film strip of 71 frames (one per 2 BPM from 60 to 200 BPM) that follows the display-only parameter Tempo. To change the screen, edit `tools/make_skin.py`, then:
@@ -122,7 +123,7 @@ These work in the host simulator but depend on how MPC OS behaves:
 
 - The plugin writes some parameters itself and tells the MPC (Feedback on Freeze, Color 1-4 on a machine change, Time and Grid after Tap, Freeze after a capture, Tempo and Loop State). It does this from the audio thread, once per change. Check that the knobs and the screen follow, and that nothing stutters.
 - Throw, Tap and Capture are buttons bound to `ResetOnGestureEnd/Parameter N` with `gestureBehaviour: Hold`, meant to be on only while touched.
-- The Time line and the loop window are `TrackAndThumb` sliders; check that the cursor and the window sit where the value is.
+- The Time line (grip and red line) and the loop window are `TrackAndThumb` sliders; check that they sit where the value is, and that the keys (now 80 to 92 px high) are easy to hit.
 - The marks film strip is 1232 x 84 px x 71 frames (about 29 MB once decoded).
 
 ## Build and test
@@ -137,6 +138,6 @@ tests/run.sh
 
 - `build.py` compiles the native test library plus the arm32 and arm64 libraries, copies the skin from `skins/` and validates `build/Jan Nehring - VST - Echo Line/`.
 - `host_sim` is the SDK's MPC host simulator (block sizes, parameter sweeps, state round trip, in-place processing, CPU).
-- `tests/run.sh` measures, at 120 BPM: the Time line and its marks, the echo time of every machine to the sample, Sync snapping, bit-exact dry signal in Send and at Mix 0 %, Throw, the pitch staying (Digital) or bending (Tape) while Time moves, no clicks, Freeze and its Feedback switch, the colour memory, Tap, the whole capture workflow (arm, record a 1/16, freeze, Pitch +12, Speed 1/2, Voices, Length, fade, unfreeze), Feedback 110 % with all colours at 100 % for every machine, random parameter jumps with block sizes from 1 to 512 frames, and desktop CPU. It writes listening files to `build/tests/`: a 120 BPM loop through each machine with Time gliding, and the capture workflow.
+- `tests/run.sh` measures, at 120 BPM: the Time line and its marks, the echo time of every machine to the sample, Sync snapping, bit-exact dry signal in Send and at Mix 0 %, Throw, the pitch staying (Digital) or bending (Tape) while Time moves, no clicks, Freeze and its Feedback switch, the colour memory, Tap, the whole capture workflow (arm, record a 1/16, freeze, Pitch +12, Speed 1/2, Voices, Length, fade, unfreeze), Feedback 150 % with all colours at 100 % for every machine, random parameter jumps with block sizes from 1 to 512 frames, and desktop CPU. It writes listening files to `build/tests/`: a 120 BPM loop through each machine with Time gliding, and the capture workflow.
 
 Memory: about 4 MB of delay memory (2 x 2^19 floats) and about 1 MB for pitch shifters and diffusers, allocated in `prepare()`. CPU on the desktop: well under 1 % of real time for every machine; on the MPC it still has to be measured.

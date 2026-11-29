@@ -42,7 +42,7 @@ using namespace echoline;
 enum ParamIndex
 {
     kTime = 0,     // position 0..1 on the Time line
-    kFeedback,     // %, 0..110
+    kFeedback,     // %, 0..150
     kMix,          // %, 0..100: Insert = wet amount, Send = send level (50 % = 0 dB)
     kMachine,      // choice
     kColor1, kColor2, kColor3, kColor4,   // %, meaning per machine
@@ -67,6 +67,7 @@ enum ParamIndex
     kVoiceMix,     // %, 0..100
     kFxPos,        // Out, Loop
     kLoopState,    // display only: Empty, Armed, Rec, Loop, Overdub
+    kTimeLine,     // display only: where the red line sits (the snapped time with Grid = Sync)
     kNumParams
 };
 
@@ -97,7 +98,7 @@ public:
     EchoLine() : mpc::Plugin(makeInfo())
     {
         addParam(mpc::floatParam("time", "Time", 0.0f, 1.0f, positionOfMs(375.0f), "", 4));
-        addParam(mpc::floatParam("feedback", "Feedback", 0.0f, 110.0f, 40.0f, "", 0));
+        addParam(mpc::floatParam("feedback", "Feedback", 0.0f, 150.0f, 40.0f, "", 0));
         addParam(mpc::floatParam("mix", "Mix", 0.0f, 100.0f, 30.0f, "", 0));
         addParam(mpc::choiceParam("machine", "Machine", {"Digital", "Tape", "BBD", "Lo-Fi", "Reverse", "Shimmer"}, kTape));
         for (int i = 0; i < 4; ++i)
@@ -131,6 +132,9 @@ public:
         mpc::Param state = mpc::choiceParam("loopstate", "Loop State", {"Empty", "Armed", "Rec", "Loop", "Overdub"}, 0);
         state.automatable = false;
         addParam(state);
+        mpc::Param line = mpc::floatParam("timeline", "Time Line", 0.0f, 1.0f, positionOfMs(375.0f), "", 4);
+        line.automatable = false;
+        addParam(line);
 
         for (int m = 0; m < kNumMachines; ++m)
             for (int i = 0; i < 4; ++i) colorMemory_[m][i] = kColorDefaults[m][i];
@@ -211,6 +215,10 @@ public:
 
         const int state = engine_.loopState();
         if (state != getInt(kLoopState)) writeParam(kLoopState, (float)state);
+
+        // The red line on the screen: the time you hear, so with Sync it sits on the mark.
+        const float line = getInt(kGrid) == 1 ? positionOfMs(lastDelayMs_) : get(kTime);
+        if (std::fabs(line - get(kTimeLine)) > 1.0e-4f) writeParam(kTimeLine, line);
     }
 
     bool formatValue(int index, float v, std::string& out) override
@@ -219,9 +227,9 @@ public:
         const int machine = clampMachine(getInt(kMachine));
         switch (index)
         {
-            case kTime:
+            case kTime: case kTimeLine:
             {
-                const float ms = timeMs(v, displayBpm_, getInt(kGrid) == 1);
+                const float ms = index == kTime ? timeMs(v, displayBpm_, getInt(kGrid) == 1) : msOfPosition(v);
                 char t[24]; formatMs(ms, t, sizeof(t));
                 Mark m;
                 if (nearestMark(ms, displayBpm_, m) && std::fabs(std::log2(ms / m.ms)) < 0.01f)
@@ -421,6 +429,7 @@ private:
         Controls c;
         const bool sync = getInt(kGrid) == 1;
         c.delayMs = sync ? snappedMs(get(kTime), (float)bpm) : msOfPosition(get(kTime));
+        lastDelayMs_ = c.delayMs;
         c.feedback = get(kFeedback) * 0.01f;
         c.mix = get(kMix) * 0.01f;
         c.sendGain = levelGain(get(kMix));
@@ -478,7 +487,7 @@ private:
     }
 
     EchoEngine engine_;
-    float sampleRate_ = 44100.0f, displayBpm_ = 120.0f;
+    float sampleRate_ = 44100.0f, displayBpm_ = 120.0f, lastDelayMs_ = 375.0f;
     float colorMemory_[kNumMachines][4] = {};
     int lastMachine_ = kTape;
     bool lastFreeze_ = false, lastTap_ = false, lastCapture_ = false;

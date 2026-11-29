@@ -262,6 +262,8 @@ void testEchoTime()
     const Stereo out = rig.run(impulse(1.0));
     const size_t at = argmaxAbs(out.l, 200, out.l.size());
     check(std::labs((long)at - (100 + 22050)) <= 2, fmt("Grid Sync: 480 ms snaps to 1/4 = 500 ms (echo after %.2f ms)", (double)(at - 100) * 1000.0 / kSr));
+    const float line = msOfPosition(rig.fx.get(kTimeLine));
+    check(std::fabs(line - 500.0f) < 0.5f, fmt("Grid Sync: the red line (Time Line) sits on 1/4 too (%.1f ms)", line));
 }
 
 void testRouting()
@@ -307,18 +309,18 @@ void testStability()
     {
         const std::string name = kMachineNames[machine];
         {
-            Rig rig([&](EchoLine& fx) { fx.set(kMachine, (float)machine); fx.set(kFeedback, 110.0f); fx.set(kMix, 100.0f);
+            Rig rig([&](EchoLine& fx) { fx.set(kMachine, (float)machine); fx.set(kFeedback, 150.0f); fx.set(kMix, 100.0f);
                                          for (int i = 0; i < 4; ++i) fx.set(kColor1 + i, 100.0f); });
             const Stereo out = rig.run(noiseBurst(12.0, 0.5, 0.9f));
             const double tail = rmsDb(out.l, (size_t)(10 * kSr));
-            check(finite(out) && peak(out) <= 1.0001, std::string(name + "") + fmt(": Feedback 110 %%, all colours 100 %%: peak %.3f, still %.0f dB after 10 s", peak(out), tail));
+            check(finite(out) && peak(out) <= 1.0001, std::string(name + "") + fmt(": Feedback 150 %%, all colours 100 %%: peak %.3f, still %.0f dB after 10 s", peak(out), tail));
         }
         {
             Rig rig([&](EchoLine& fx) { fx.set(kMachine, (float)machine); });
             std::mt19937 rng((unsigned)machine + 1);
             std::uniform_real_distribution<float> u(0.0f, 1.0f);
             const Stereo out = rig.run(beat(6.0), [&](int b, size_t) {
-                if (b % 7 == 0) for (int p = 0; p < kNumParams; ++p) if (p != kMachine && p != kTempo && p != kLoopState) rig.fx.setNormalised(p, u(rng));
+                if (b % 7 == 0) for (int p = 0; p < kNumParams; ++p) if (p != kMachine && p != kTempo && p != kLoopState && p != kTimeLine) rig.fx.setNormalised(p, u(rng));
             }, {7, 64, 128, 512, 33, 1, 256});
             check(finite(out) && peak(out) < 4.0, std::string(name + "") + fmt(": random parameter jumps, blocks 1 to 512 frames: finite, peak %.2f", peak(out)));
         }
