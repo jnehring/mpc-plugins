@@ -22,6 +22,7 @@ on:
         type: choice
         options:
           - dj-effects
+          - boom-808
       version:
         description: Version, the same as <plugin>/plugin.json (e.g. 1.0.0)
         required: true

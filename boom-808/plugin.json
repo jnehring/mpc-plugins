@@ -1,0 +1,17 @@
+{
+  "name": "Boom 808",
+  "manufacturer": "Jan Nehring",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "J2jI",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/boom-808-arm32.so",
+  "file64": "VST/boom-808-arm64.so",
+  "description": "Monophonic synthesizer for modern 808 basses: twelve Types from clean to crushed, slides from overlapping notes, punch, click, drive with a clean sub underneath, and a built-in duck for the kick.",
+  "author": "Jan Nehring",
+  "url": "https://github.com/jnehring/mpc-plugins",
+  "license": "MIT"
+}
