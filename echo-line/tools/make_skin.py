@@ -512,7 +512,7 @@ def image(name, r, file, handle=None, frames=None, only=None):
                   ("numFrames", frames), ("handleName", handle)])
         return entry(name, "Image", data, r, focus="No", show="Hide", only=only)
     data = O([("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", file)])
-    return entry(name, "Image", data, r, focus="No", show="Show", only=only)
+    return entry(name, "Image", data, r, focus="No", show="Hide" if only else "Show", only=only)
 
 
 def bg(colour="00000000"):
@@ -606,11 +606,33 @@ def instance(name, typ, param, r, only=None, handle=None):
     return entry(name, typ, data, r, remap=[("Data", handle or "Parameter %d" % param)], focus="Yes", show="Hide", only=only)
 
 
-def button(name, param, r, img_on, img_off, button_id=1, group=1, handle=None, gesture="Instant", only=None):
-    data = O([("version", 2), ("onImage", img_on), ("offImage", img_off), ("buttonId", button_id),
-              ("numButtonsInGroup", group), ("handleName", handle or "Parameter %d" % param), ("gestureBehaviour", gesture)])
-    x, y, w, h = r
-    return entry(name, "Button", data, rect(x - 8, y - 8, w + 16, h + 16), focus="No", show="Hide", only=only)
+# A key is four layers, bottom to top: its "off" image, its "on" image (shown while the
+# parameter is at this key's step), the caption, and an invisible Button the size of the key.
+# The Button must be on top: on the MPC a Label over a Button takes the touch, so a caption
+# covering the whole key left only its edge to press.
+CLEAR_SIZES = set()
+
+
+def clear_image(w, h):
+    CLEAR_SIZES.add((w, h))
+    return "clear_%dx%d.png" % (w, h)
+
+
+def key(name, x, y, w, h, img_off, img_on, lit, caption, size, handle, button_id=1, group=1, gesture="Instant",
+        only=None, colour=WHITE, glow=8):
+    only = list(only or [])
+    r = rect(x - glow, y - glow, w + 2 * glow, h + 2 * glow)
+    out = [image(name + " off", r, img_off, only=only or None)]
+    if img_on:
+        out.append(image(name + " on", r, img_on, only=only + lit))
+    if caption:
+        out.append(text(name + " text", rect(x, y, w, h), caption, size, colour, "horizontallyCentred verticallyCentred",
+                        "Bold", "Upper Case", only=only or None, handle=handle.replace("ResetOnGestureEnd/", "")))
+    clear = clear_image(w + 2 * glow, h + 2 * glow)
+    data = O([("version", 2), ("onImage", clear), ("offImage", clear), ("buttonId", button_id),
+              ("numButtonsInGroup", group), ("handleName", handle), ("gestureBehaviour", gesture)])
+    out.append(entry(name, "Button", data, r, focus="No", show="Show", only=only or None))
+    return out
 
 
 def btn_images(w, h):
@@ -621,15 +643,14 @@ BUTTON_SIZES = set()
 
 
 def radio(name, param, x, y, w, h, labels, size=19, only=None):
-    """A row of buttons for a choice parameter, with their captions on top."""
+    """A row of keys for a choice parameter."""
     BUTTON_SIZES.add((w, h))
     on, off = btn_images(w, h)
+    n = len(labels)
     out = []
     for i, s in enumerate(labels):
-        out.append(button("%s %d" % (name, i), param, (x + i * w, y, w, h), on, off, i, len(labels), only=only))
-    for i, s in enumerate(labels):
-        out.append(text("%s %d text" % (name, i), rect(x + i * w, y, w, h), s, size, WHITE, "horizontallyCentred verticallyCentred",
-                        "Bold", "Upper Case", only=only, handle="Parameter %d" % param))
+        out += key("%s %d" % (name, i), x + i * w, y, w, h, off, on, when(param, i, max(n, 2)), s, size,
+                   "Parameter %d" % param, i, n, only=only)
     return out
 
 
@@ -642,11 +663,9 @@ def toggle(name, param, x, y, w, h, caption, img_on=None, momentary=False, only=
     if ice:
         ICE_SIZES.add((w, h))
         img_on = "btn_%dx%d_ice.png" % (w, h)
-    handle = ("ResetOnGestureEnd/Parameter %d" % param) if momentary else None
-    return [button(name, param, (x, y, w, h), img_on or on, off, 1, 1, handle=handle,
-                   gesture="Hold" if momentary else "Instant", only=only),
-            text(name + " text", rect(x, y, w, h), caption, 19, WHITE, "horizontallyCentred verticallyCentred", "Bold",
-                 "Upper Case", only=only, handle="Parameter %d" % param)]
+    handle = ("ResetOnGestureEnd/Parameter %d" % param) if momentary else "Parameter %d" % param
+    return key(name, x, y, w, h, off, img_on or on, when(param, 1, 2), caption, 19, handle, 1, 1,
+               gesture="Hold" if momentary else "Instant", only=only)
 
 
 def knob_cards(names, params, y, colour_names=None, bipolar=()):
@@ -713,22 +732,23 @@ def machine_picker():
     P.append(text("picker caption", rect(24, 24, 600, 64), "Select machine", 18, GREY, only=[OPEN]))
     BUTTON_SIZES.add((170, 56))
     on, off = btn_images(170, 56)
-    P.append(entry("close picker", "Button", O([("version", 2), ("onImage", off), ("offImage", off), ("buttonId", 1),
-                                                 ("numButtonsInGroup", 1), ("handleName", MENU), ("gestureBehaviour", "Instant")]),
-                   rect(1062 - 8, 24 - 8, 170 + 16, 56 + 16), focus="No", show="Show", only=[OPEN]))
-    P.append(text("close text", rect(1062, 24, 170, 56), "Close", 19, WHITE, "horizontallyCentred verticallyCentred", "Bold", only=[OPEN]))
+    P += key("close picker", 1062, 24, 170, 56, off, None, [], "Close", 19, MENU, only=[OPEN])
     for i, (name, colour, _) in enumerate(MACHINES):
         x = TILE_X0 + (i % 3) * (TILE_W + 28)
         y = TILE_Y0 + (i // 3) * (TILE_H + 22)
-        data = O([("version", 2), ("onImage", "tile_on_%d.png" % i), ("offImage", "tile_off.png"), ("buttonId", i),
-                  ("numButtonsInGroup", NUM_MACHINES), ("handleName", "Parameter %d" % P_MACHINE), ("gestureBehaviour", "Instant")])
-        P.append(entry("pick %d" % i, "Button", data, rect(x - 8, y - 8, TILE_W + 16, TILE_H + 16), focus="No", show="Hide", only=[OPEN]))
+        r = rect(x - 8, y - 8, TILE_W + 16, TILE_H + 16)
+        P.append(image("pick %d off" % i, r, "tile_off.png", only=[OPEN]))
+        P.append(image("pick %d on" % i, r, "tile_on_%d.png" % i, only=[OPEN] + when(P_MACHINE, i, NUM_MACHINES)))
         P.append(image("pick %d icon" % i, rect(x + TILE_W - 170, y + 44, 150, 150), "icon_%d.png" % i, only=[OPEN]))
         P.append(text("pick %d number" % i, rect(x + 22, y + 16, 80, 28), str(i + 1), 18, DIM, only=[OPEN], handle="Parameter %d" % P_MACHINE))
         P.append(text("pick %d name" % i, rect(x + 20, y + 80, TILE_W - 190, 70), name, 46, argb(colour), "left verticallyCentred",
                       "Black", "Upper Case", only=[OPEN], handle="Parameter %d" % P_MACHINE))
         P.append(text("pick %d pitch" % i, rect(x + 22, y + TILE_H - 50, TILE_W - 190, 30), PITCH_TEXT[i], 14, GREY,
                       only=[OPEN], handle="Parameter %d" % P_MACHINE))
+        clear = clear_image(TILE_W + 16, TILE_H + 16)
+        data = O([("version", 2), ("onImage", clear), ("offImage", clear), ("buttonId", i),
+                  ("numButtonsInGroup", NUM_MACHINES), ("handleName", "Parameter %d" % P_MACHINE), ("gestureBehaviour", "Instant")])
+        P.append(entry("pick %d" % i, "Button", data, r, focus="No", show="Show", only=[OPEN]))
     return P
 
 
@@ -809,9 +829,20 @@ def tab_loop():
     return C
 
 
+INTERACTIVE = {"Button", "header", "knobCard", "knobCardBi", "timeline", "timelineLine"} | {"window%d" % i for i in range(6)}
+
+
+def touchables_on_top(comps):
+    """Everything you touch goes last (on top), in its original order: images and captions stay
+    below, so no Label can take a touch meant for a key, a knob or a slider."""
+    kind = lambda e: dict(dict(e)["componentData"])["type"]
+    return [e for e in comps if kind(e) not in INTERACTIVE] + [e for e in comps if kind(e) in INTERACTIVE]
+
+
 def tui():
     tabs = []
     for i, (name, comps) in enumerate((("ECHO", tab_echo()), ("TONE", tab_tone()), ("LOOP", tab_loop()))):
+        comps = touchables_on_top(comps)
         tabs.append(O([("version", 1), ("tabName", name), ("fnKeyIndex", i), ("fnKeySubIndex", 0),
                        ("componentDefinition", component([], comps, "ff141315")), ("qlinkBoundsData", [])]))
     page = O([("version", 1), ("componentDefinitions", definitions()),
@@ -861,6 +892,8 @@ def main():
         on, off = btn_images(w, h)
         write_png(os.path.join(OUT, on), draw_button(w, h, "on"))
         write_png(os.path.join(OUT, off), draw_button(w, h, "off"))
+    for w, h in sorted(CLEAR_SIZES):
+        write_png(os.path.join(OUT, "clear_%dx%d.png" % (w, h)), Img(w, h))
     for w, h in sorted(ICE_SIZES):
         write_png(os.path.join(OUT, "btn_%dx%d_ice.png" % (w, h)), draw_button(w, h, "ice"))
     glow = []
