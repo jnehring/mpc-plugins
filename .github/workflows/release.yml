@@ -1,0 +1,78 @@
+# Releases one plugin of this repository with open-mpc's reusable workflow: builds it for both MPC CPU
+# families, packages it for the open-mpc catalog and attaches the zips to a DRAFT release. Install the
+# draft's zip on a device and test it before publishing the draft (publishing creates the tag).
+# See README.md, "Releasing".
+#
+# Run it from the Actions tab: "Release" -> Run workflow, pick the plugin, enter its version.
+# Leave "dry_run" ticked for a build without a draft (the zips are then the run's artifacts).
+#
+# Each plugin is a folder at the repository root whose name is also its catalog id; the release tag
+# is <folder>-v<version>. The one-line description ("about") and the licence come from the plugin's
+# plugin.json ("description", "license"). A new plugin only needs its folder added to the list below.
+#
+# Before every release, move both pins (uses: ...@<sha> and tools_ref) to the current main of
+# open-mpc/mpc-vst-plugins.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Plugin (its folder)
+        type: choice
+        options:
+          - dj-effects
+      version:
+        description: Version, the same as <plugin>/plugin.json (e.g. 1.0.0)
+        required: true
+      dry_run:
+        description: Build and package only, no draft release
+        type: boolean
+        default: true
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      about: ${{ steps.meta.outputs.about }}
+      license: ${{ steps.meta.outputs.license }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the plugin's metadata
+        id: meta
+        env:
+          PLUGIN: ${{ inputs.plugin }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, sys
+          plugin, version = os.environ["PLUGIN"], os.environ["VERSION"]
+          path = os.path.join(plugin, "plugin.json")
+          if not os.path.isfile(path):
+              sys.exit("::error::%s not found" % path)
+          meta = json.load(open(path, encoding="utf-8"))
+          if meta.get("version") != version:
+              sys.exit("::error::%s says version %s, not %s: set the version in plugin.json and src/ first"
+                       % (path, meta.get("version"), version))
+          for key in ("description", "license"):
+              if not meta.get(key):
+                  sys.exit("::error::%s has no %s" % (path, key))
+          about = " ".join(meta["description"].split())
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write("about=%s\nlicense=%s\n" % (about, meta["license"]))
+          print("%s %s (%s): %s" % (plugin, version, meta["license"], about))
+          EOF
+
+  release:
+    needs: prepare
+    uses: open-mpc/mpc-vst-plugins/.github/workflows/vst-release.yml@ec87919e20c9a95542b0d77929438df4f8eddcaa
+    permissions: { contents: write }
+    with:
+      tools_ref: ec87919e20c9a95542b0d77929438df4f8eddcaa
+      tag: ${{ inputs.plugin }}-v${{ inputs.version }}
+      version: ${{ inputs.version }}
+      sdk_project: ${{ inputs.plugin }}
+      plugin_id: ${{ inputs.plugin }}
+      license: ${{ needs.prepare.outputs.license }}
+      about: ${{ needs.prepare.outputs.about }}
+      dry_run: ${{ inputs.dry_run }}

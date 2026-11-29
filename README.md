@@ -91,7 +91,7 @@ python3 tools/mpc_remote.py <mpc-ip> restart
 
 ## Releasing
 
-Releases go out through GitHub Actions with [open-mpc](https://open-mpc.github.io/workflow.html)'s reusable release workflow, which also makes them ready for the open-mpc catalog. The workflow for DJ Effects is [.github/workflows/release-dj-effects.yml](.github/workflows/release-dj-effects.yml).
+Releases go out through GitHub Actions with [open-mpc](https://open-mpc.github.io/workflow.html)'s reusable release workflow, which also makes them ready for the open-mpc catalog. One workflow, [.github/workflows/release.yml](.github/workflows/release.yml), releases every plugin in this repository: you pick the plugin when you start it. It takes the plugin's one-line description and licence from its `plugin.json` (`description`, `license`) and refuses to run when the version you enter differs from `plugin.json`.
 
 ### Versions
 
@@ -101,8 +101,8 @@ Versions are `X.Y.Z`. Raise Z for fixes and Y for new parameters, modes or pages
 
 1. **Prepare.** Set the new version in `plugin.json` (`version`) and in `src/` (`info.version`, for example 1000 for 1.0.0). Build and test locally, and commit.
 2. **Update the pin.** The workflow uses `open-mpc/mpc-vst-plugins` at one commit, written twice in the workflow file (`uses: ...@<sha>` and `tools_ref`). Move both to the current `main` of that repository before every release. Its install scripts and checks reach the release only through this pin.
-3. **Dry run.** On GitHub, go to **Actions → Release DJ Effects → Run workflow**, enter the version and leave **dry_run** ticked. The run builds both CPUs with the SDK pinned in open-mpc's repository, packages the zips, runs the catalog check and keeps the zips as run artifacts.
-4. **Draft.** Run it again with **dry_run** unticked. The zips are then attached to a draft release, tagged `dj-effects-v<version>`, that is not public yet.
+3. **Dry run.** On GitHub, go to **Actions → Release → Run workflow**, pick the plugin (for example `dj-effects`), enter the version and leave **dry_run** ticked. The run builds both CPUs with the SDK pinned in open-mpc's repository, packages the zips, runs the catalog check and keeps the zips as run artifacts.
+4. **Draft.** Run it again with **dry_run** unticked. The zips are then attached to a draft release, tagged `<plugin>-v<version>` (for example `dj-effects-v1.0.0`), that is not public yet.
 5. **Test on a device.** Install the draft's `-mpc-sdk.zip` on an MPC as described in [Install a plugin](#install-a-plugin-on-your-mpc). Load the plugin, play through every mode, turn every Q-Link, and save and reload a project. Then add a record to `tested.json` at the repository root. Every record names its plugin with `id`, because this repository is meant to hold several plugins, and the catalog ignores records without `id` once there are two:
 
    ```json
@@ -159,11 +159,11 @@ The entry has no versions or checksums: the catalog reads them from this reposit
 
 The catalog takes several plugins from one repository when each of them has:
 
-- **its own tag prefix** ending in `v<version>`, for example `dj-effects-v1.0.0`. The plugin's release workflow sets it (`tag`).
+- **its own tag prefix** ending in `v<version>`, for example `dj-effects-v1.0.0`. The release workflow makes it from the plugin's folder name.
 - **its own `asset_pattern`** in its catalog entry, which matches only its own zips, for example `DJ-Effects-*-mpc-armv7.zip`. Without it, the catalog could take another plugin's zip from the same repository.
 - **its `id` on every record in `tested.json`.**
 
-A new plugin gets its own workflow, a copy of `release-dj-effects.yml` with its own `sdk_project`, `plugin_id`, `tag` and `about`, and its own catalog entry. With more than five plugins in this repository, the catalog also needs a collection: a file `catalog/collections/<id>.json` in open-mpc's repository, plus `"collection": "<id>"` in each plugin's entry (see their `catalog/README.md`).
+To release a new plugin, add its folder name to the `plugin` list (`options`) at the top of `release.yml`. The folder name is also the plugin's catalog id and the prefix of its release tags, so choose it once and keep it. Its `plugin.json` needs `version`, `description` (one line) and `license`. The plugin also needs its own catalog entry. With more than five plugins in this repository, the catalog also needs a collection: a file `catalog/collections/<id>.json` in open-mpc's repository, plus `"collection": "<id>"` in each plugin's entry (see their `catalog/README.md`).
 
 ## Licence
 
