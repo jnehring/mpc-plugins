@@ -1,5 +1,7 @@
 # DJ Effects
 
+![The DJ Effects screen in Dub Echo](spec/ui-preview.png)
+
 An insert effect for Akai MPC standalone hardware, by Jan Nehring. One Macro knob takes the effect from neutral (centre) to extreme (either end); Mode picks which of eleven effects sits on that knob. Left and right of the centre are two directions of the same effect. The idea is in [spec/concept-note.md](spec/concept-note.md).
 
 ## How every mode behaves
@@ -49,11 +51,7 @@ Built-in programs: DJ Filter, Resonant, Space, Dub Echo (1/8D), Noise Riser, Cru
 
 ## Touch screen
 
-![The DJ Effects screen](spec/ui-preview.png)
-
-![The mode picker](spec/ui-preview-modes.png)
-
-One page, `DJ FX`. The headline shows the current mode in large letters; one tap on it replaces the controls with eleven large mode tiles (tap one to choose, then tap the headline or Schließen to go back). The MPC's own list menu came up empty on an MPC Live II with MPC OS 3.10.1, so the skin uses no list menus. The large knob is Macro; its arc and the LED row under each side panel grow cyan to the left and orange to the right, and its value shows in the same colour. The side panels say what each direction does in the current mode. The right column holds Character (named for what it does in the mode), Beat (only in Dub Echo, Gate and Roll) and Volume. Double-tap a knob for the large editor. The top row of Q-Links turns Macro, Mode, Character and Beat; the first knob of the second row turns Volume.
+One page, `DJ FX`. The headline shows the current mode in large letters; one tap on it replaces the controls with eleven large mode tiles (tap one to choose, then tap the headline or Close to go back). The MPC's own list menu came up empty on an MPC Live II with MPC OS 3.10.1, so the skin uses no list menus. The large knob is Macro; its arc and the LED row under each side panel grow cyan to the left and orange to the right, and its value shows in the same colour. The side panels say what each direction does in the current mode. The right column holds Character (named for what it does in the mode), Beat (only in Dub Echo, Gate and Roll) and Volume. Double-tap a knob for the large editor. The top row of Q-Links turns Macro, Mode, Character and Beat; the first knob of the second row turns Volume.
 
 The skin is hand-written: `tools/make_skin.py` draws every image and writes `skins/TUI.json` and `skins/Q-Links.json`, and `build.py` copies `skins/` into the plugin unchanged. To change the screen, edit `tools/make_skin.py` (texts per mode are in `MODES` at the top), then run it and build again:
 
@@ -62,7 +60,7 @@ python3 tools/make_skin.py
 python3 ../mpc-plugin-builder-sdk/tools/build.py .
 ```
 
-It needs Python 3 with numpy, and the SDK next to this folder for the kit's small knob and fader. The design came from `spec/ui-mockup.html`; `spec/ui-preview.png` is an approximate render of the generated skin (with a desktop font in place of the MPC's). The on-screen texts use only Latin-1 characters, since the MPC's fonts may lack arrows and other symbols.
+It needs Python 3 with numpy, and the SDK next to this folder for the kit's small knob and fader. The design came from `spec/ui-mockup.html`; `spec/ui-preview.png` is an approximate render of the generated skin (with a desktop font in place of the MPC's), made with `tools/preview_skin.html` (`python3 -m http.server 8000` in this folder, then `http://localhost:8000/tools/preview_skin.html`, `?mode=0` to `?mode=10` for the mode, `?menu=1` for the mode tiles). The on-screen texts use only Latin-1 characters, since the MPC's fonts may lack arrows and other symbols.
 
 ## Build and test
 

@@ -1,5 +1,7 @@
 # Boom 808
 
+![The Boom 808 screen](spec/ui-preview.png)
+
 An instrument for Akai MPC standalone hardware, by Jan Nehring. A monophonic synthesizer for modern 808 basses: pick one of twelve Types, shape it with eight knobs, and play. Overlapping notes slide into each other, so 808 slides come straight from the sequence without pitch automation. The idea is in [spec/concept-note.md](spec/concept-note.md), the screen design in [spec/ui-mockup.html](spec/ui-mockup.html).
 
 ## Sound

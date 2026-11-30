@@ -1,5 +1,7 @@
 # Echo Line
 
+![The Echo Line screen](spec/ui-preview.png)
+
 A delay for Akai MPC standalone hardware, by Jan Nehring. Its time is one continuous line from 1 ms to 10 s, with the note values of the current tempo marked on it: turn freely between them, or let Time snap to them. Six machines give the echoes their sound, Insert or Send puts the delay on a single track, and the LOOP page captures a short piece (a scream into the mic, say), freezes it and lets you reshape it. The design is in [spec/concept-note.md](spec/concept-note.md), the screen in [spec/ui-mockup.html](spec/ui-mockup.html).
 
 ## The Time line

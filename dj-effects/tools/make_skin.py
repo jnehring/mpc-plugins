@@ -32,17 +32,17 @@ P_VOLUME, P_MACRO, P_MODE, P_CHARACTER, P_BEAT = 0, 1, 2, 3, 4
 
 MODES = [
     # button,     left name,     left text,                       right name,    right text,                       character,        beat,        icons
-    ("DJ Filter", "Lowpass",     "21 kHz bis 80 Hz, 24 dB",         "Highpass",    "20 Hz bis 8 kHz, 24 dB",           "Resonance",      None,        ("lp", "hp")),
-    ("Space",     "Dark Room",   "Hall + Lowpass",                "Bright Room", "Hall + Highpass",                "Room Size",      None,        ("verbL", "verbR")),
-    ("Dub Echo",  "Dark Echo",   "Echo, Lowpass im Feedback",     "Thin Echo",   "Echo, Highpass im Feedback",     "Feedback",       "Echo Time", ("echoL", "echoR")),
-    ("Noise",     "Sink",        "Rauschen + Lowpass",            "Riser",       "Rauschen + Highpass",            "Noise Level",    None,        ("noiseL", "noiseR")),
-    ("Crush",     "Rate",        "22 kHz bis 1 kHz",                "Bits",        "10 bis 2 Bit",                     "Drive",          None,        ("rate", "bits")),
-    ("Gate",      "Tremolo",     "Weich pulsieren",               "Chop",        "Hart zerhacken",                 "Pulse Width",    "Pulse",     ("trem", "chop")),
-    ("Roll",      "Dark Roll",   "Loop 2×Beat bis Beat/4",          "Bright Roll", "Loop 2×Beat bis Beat/4",           "Original",       "Loop",      ("roll", "roll")),
-    ("Jet",       "Hollow",      "Flanger, hohl",                 "Jet",         "Flanger, Düsenjet",              "Rate",           None,        ("flangeL", "flangeR")),
-    ("Barber",    "Falling",     "Endlos fallend",                "Rising",      "Endlos steigend",                "Depth",          None,        ("fall", "rise")),
-    ("Wash Out",  "Dark Wash",   "Trocken weg, Hall bleibt",      "Bright Wash", "Am Ende: Freeze",                "Damping",        None,        ("washL", "washR")),
-    ("Tape Stop", "Tape Stop",   "Band bremst bis Stillstand",    "Wow",         "Leiern einer Kassette",          "Brake / Wobble", None,        ("stop", "wow")),
+    ("DJ Filter", "Lowpass",     "21 kHz to 80 Hz, 24 dB",         "Highpass",    "20 Hz to 8 kHz, 24 dB",           "Resonance",      None,        ("lp", "hp")),
+    ("Space",     "Dark Room",   "Reverb + Lowpass",                "Bright Room", "Reverb + Highpass",                "Room Size",      None,        ("verbL", "verbR")),
+    ("Dub Echo",  "Dark Echo",   "Echo, Lowpass in Feedback",     "Thin Echo",   "Echo, Highpass in Feedback",     "Feedback",       "Echo Time", ("echoL", "echoR")),
+    ("Noise",     "Sink",        "Noise + Lowpass",            "Riser",       "Noise + Highpass",            "Noise Level",    None,        ("noiseL", "noiseR")),
+    ("Crush",     "Rate",        "22 kHz to 1 kHz",                "Bits",        "10 to 2 bits",                     "Drive",          None,        ("rate", "bits")),
+    ("Gate",      "Tremolo",     "Soft pulsing",               "Chop",        "Hard chopping",                 "Pulse Width",    "Pulse",     ("trem", "chop")),
+    ("Roll",      "Dark Roll",   "Loop 2×Beat to Beat/4",          "Bright Roll", "Loop 2×Beat to Beat/4",           "Original",       "Loop",      ("roll", "roll")),
+    ("Jet",       "Hollow",      "Flanger, hollow",                 "Jet",         "Flanger, jet plane",              "Rate",           None,        ("flangeL", "flangeR")),
+    ("Barber",    "Falling",     "Endlessly falling",                "Rising",      "Endlessly rising",                "Depth",          None,        ("fall", "rise")),
+    ("Wash Out",  "Dark Wash",   "Dry fades, reverb stays",      "Bright Wash", "At the end: Freeze",                "Damping",        None,        ("washL", "washR")),
+    ("Tape Stop", "Tape Stop",   "Tape brakes to a halt",    "Wow",         "Worn cassette wobble",          "Brake / Wobble", None,        ("stop", "wow")),
 ]
 NUM_MODES = len(MODES)
 DIVISIONS = ["1/64", "1/32T", "1/32", "1/16T", "1/16", "1/8T", "1/16D", "1/8", "1/4T", "1/8D",
@@ -212,7 +212,7 @@ def draw_background(menu=False):
     im.paint(cov(np.abs(sd + 0.5) - 0.5), (0x33, 0x30, 0x38))
     if menu:
         return im
-    # direction arrows before LINKS / after RECHTS (the MPC's fonts may lack arrow glyphs)
+    # direction arrows before LEFT / after RIGHT (the MPC's fonts may lack arrow glyphs)
     cy = SIDE_Y + 13
     for tip, back in ((LEFT_X, LEFT_X + 11), (RIGHT_X + SIDE_W, RIGHT_X + SIDE_W - 11)):
         im.paint(cov(sd_triangle(im, (tip, cy), (back, cy - 7), (back, cy + 7))), (0x6F, 0x6C, 0x76))
@@ -550,13 +550,13 @@ def definitions():
     header = component([action("Mouse Down", "Toggle Switch", handle=MENU), action("Enter Pressed", "Toggle Switch", handle=MENU)], [
         focus_ring(HEAD_W, HEAD_H),
         label("caption", rect(30, 12, 600, 24), "Text", "Data",
-              text_style(16, GREY, "left verticallyCentred", "SemiBold", "Upper Case"), "DJ Effects  ·  Modus"),
+              text_style(16, GREY, "left verticallyCentred", "SemiBold", "Upper Case"), "DJ Effects  ·  Mode"),
         label("value", rect(28, 34, HEAD_W - 360, 64), "Value", "Data",
               text_style(60, WHITE, "left verticallyCentred", "Black", "Upper Case")),
         label("hint closed", rect(HEAD_W - 360, 0, 256, HEAD_H), "Text", "Data",
-              text_style(17, GREY, "right verticallyCentred"), "Tippen zum Wechseln", only=[CLOSED]),
+              text_style(17, GREY, "right verticallyCentred"), "Tap to change", only=[CLOSED]),
         label("hint open", rect(HEAD_W - 360, 0, 256, HEAD_H), "Text", "Data",
-              text_style(17, GREY, "right verticallyCentred"), "Tippen zum Schließen", only=[OPEN])])
+              text_style(17, GREY, "right verticallyCentred"), "Tap to close", only=[OPEN])])
     return O([("version", 2), ("importFiles", []), ("localComponentDefinitions", [
         O([("key", "modeHeader"), ("value", header)]),
         O([("key", "macroKnob"), ("value", macro)]),
@@ -589,7 +589,7 @@ def tab_components():
     # the two side panels
     for side, x, just, colour in (("left", LEFT_X, "left", CYAN), ("right", RIGHT_X, "right", ORANGE)):
         C.append(label("%s direction" % side, rect(x + (20 if side == "left" else 0), SIDE_Y, SIDE_W - 20, 26), "Text", "Parameter %d" % P_MODE,
-                       text_style(16, DIM, just + " verticallyCentred", "SemiBold"), "LINKS" if side == "left" else "RECHTS"))
+                       text_style(16, DIM, just + " verticallyCentred", "SemiBold"), "LEFT" if side == "left" else "RIGHT"))
         for i, m in enumerate(MODES):
             name, text = (m[1], m[2]) if side == "left" else (m[3], m[4])
             C.append(label("%s name %d" % (side, i + 1), rect(x, SIDE_Y + 30, SIDE_W, 56), "Text", "Parameter %d" % P_MODE,
@@ -615,7 +615,7 @@ def tab_components():
                        text_style(56, colour, "horizontallyCentred verticallyCentred", "Bold"),
                        only=["RangedEnabling/%d/%d/%s" % (rng[0], rng[1], steps)]))
     C.append(label("macro hint", rect(MACRO_CX - 150, vy + 66, 300, 26), "Text", "Parameter %d" % P_MACRO,
-                   text_style(16, DIM, "horizontallyCentred verticallyCentred"), "Mitte = aus  ·  ±3 % Totzone"))
+                   text_style(16, DIM, "horizontallyCentred verticallyCentred"), "Centre = off  ·  ±3 % dead zone"))
 
     # right column: Character (name per mode), Beat (only where tempo matters), Volume
     C.append(instance("Character", "cardKnob", P_CHARACTER, rect(COL_X, CARD_Y[0], COL_W, CARD_H)))
@@ -638,7 +638,7 @@ def tab_components():
     for a, b in gaps:
         C.append(label("beat unused %d" % (a + 1), rect(COL_X + 18, CARD_Y[1], COL_W - 36, CARD_H), "Text",
                        "Parameter %d" % P_MODE, text_style(17, "ff5d5a62", "left verticallyCentred"),
-                       "Kein Beat in diesem Modus",
+                       "No Beat in this mode",
                        ["RangedEnabling/%d/%d/%d/Parameter %d" % (a, b, NUM_MODES, P_MODE)]))
     C.append(instance("Volume", "cardFader", P_VOLUME, rect(COL_X, CARD_Y[2], COL_W, CARD_H)))
     for e in C[first_control:]:
@@ -677,7 +677,7 @@ def mode_picker():
     P.append(entry("close picker", "Button", data, rect(x - TGLOW, y - TGLOW, TILE_W + 2 * TGLOW, TILE_H + 2 * TGLOW),
                    focus="No", show="Show", only=[OPEN]))
     P.append(label("close picker text", rect(x, y + 84, TILE_W, 40), "Text", "Parameter %d" % P_MODE,
-                   text_style(24, "ffb7b4bd", "horizontallyCentred verticallyCentred", "SemiBold", "Upper Case"), "Schließen", only=[OPEN]))
+                   text_style(24, "ffb7b4bd", "horizontallyCentred verticallyCentred", "SemiBold", "Upper Case"), "Close", only=[OPEN]))
     return P
 
 

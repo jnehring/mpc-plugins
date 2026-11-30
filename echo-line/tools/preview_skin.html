@@ -39,6 +39,7 @@ function visible(b) {
   for (const c of b.additionalInvalidatingHandles || []) {
     const m = /^IndexedEnabling\/(\d+)\/(\d+)\/(.*)$/.exec(c);
     if (m && step(m[3], +m[2]) !== +m[1]) return false;
+    const z = /^NonZero\/(.*)$/.exec(c); if (z && !val(z[1])) return false;
   }
   return true;
 }

@@ -90,7 +90,7 @@
                     },
                     "type": "Text",
                     "handleName": "Data",
-                    "text": "DJ Effects  ·  Modus"
+                    "text": "DJ Effects  ·  Mode"
                   }
                 },
                 "handle remapping": {
@@ -165,7 +165,7 @@
                     },
                     "type": "Text",
                     "handleName": "Data",
-                    "text": "Tippen zum Wechseln"
+                    "text": "Tap to change"
                   }
                 },
                 "handle remapping": {
@@ -204,7 +204,7 @@
                     },
                     "type": "Text",
                     "handleName": "Data",
-                    "text": "Tippen zum Schließen"
+                    "text": "Tap to close"
                   }
                 },
                 "handle remapping": {
@@ -937,7 +937,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "LINKS"
+                  "text": "LEFT"
                 }
               },
               "handle remapping": {
@@ -1015,7 +1015,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "21 kHz bis 80 Hz, 24 dB"
+                  "text": "21 kHz to 80 Hz, 24 dB"
                 }
               },
               "handle remapping": {
@@ -1093,7 +1093,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Hall + Lowpass"
+                  "text": "Reverb + Lowpass"
                 }
               },
               "handle remapping": {
@@ -1171,7 +1171,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Echo, Lowpass im Feedback"
+                  "text": "Echo, Lowpass in Feedback"
                 }
               },
               "handle remapping": {
@@ -1249,7 +1249,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Rauschen + Lowpass"
+                  "text": "Noise + Lowpass"
                 }
               },
               "handle remapping": {
@@ -1327,7 +1327,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "22 kHz bis 1 kHz"
+                  "text": "22 kHz to 1 kHz"
                 }
               },
               "handle remapping": {
@@ -1405,7 +1405,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Weich pulsieren"
+                  "text": "Soft pulsing"
                 }
               },
               "handle remapping": {
@@ -1483,7 +1483,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Loop 2×Beat bis Beat/4"
+                  "text": "Loop 2×Beat to Beat/4"
                 }
               },
               "handle remapping": {
@@ -1561,7 +1561,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Flanger, hohl"
+                  "text": "Flanger, hollow"
                 }
               },
               "handle remapping": {
@@ -1639,7 +1639,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Endlos fallend"
+                  "text": "Endlessly falling"
                 }
               },
               "handle remapping": {
@@ -1717,7 +1717,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Trocken weg, Hall bleibt"
+                  "text": "Dry fades, reverb stays"
                 }
               },
               "handle remapping": {
@@ -1795,7 +1795,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Band bremst bis Stillstand"
+                  "text": "Tape brakes to a halt"
                 }
               },
               "handle remapping": {
@@ -1892,7 +1892,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "RECHTS"
+                  "text": "RIGHT"
                 }
               },
               "handle remapping": {
@@ -1970,7 +1970,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "20 Hz bis 8 kHz, 24 dB"
+                  "text": "20 Hz to 8 kHz, 24 dB"
                 }
               },
               "handle remapping": {
@@ -2048,7 +2048,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Hall + Highpass"
+                  "text": "Reverb + Highpass"
                 }
               },
               "handle remapping": {
@@ -2126,7 +2126,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Echo, Highpass im Feedback"
+                  "text": "Echo, Highpass in Feedback"
                 }
               },
               "handle remapping": {
@@ -2204,7 +2204,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Rauschen + Highpass"
+                  "text": "Noise + Highpass"
                 }
               },
               "handle remapping": {
@@ -2282,7 +2282,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "10 bis 2 Bit"
+                  "text": "10 to 2 bits"
                 }
               },
               "handle remapping": {
@@ -2360,7 +2360,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Hart zerhacken"
+                  "text": "Hard chopping"
                 }
               },
               "handle remapping": {
@@ -2438,7 +2438,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Loop 2×Beat bis Beat/4"
+                  "text": "Loop 2×Beat to Beat/4"
                 }
               },
               "handle remapping": {
@@ -2516,7 +2516,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Flanger, Düsenjet"
+                  "text": "Flanger, jet plane"
                 }
               },
               "handle remapping": {
@@ -2594,7 +2594,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Endlos steigend"
+                  "text": "Endlessly rising"
                 }
               },
               "handle remapping": {
@@ -2672,7 +2672,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Am Ende: Freeze"
+                  "text": "At the end: Freeze"
                 }
               },
               "handle remapping": {
@@ -2750,7 +2750,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Leiern einer Kassette"
+                  "text": "Worn cassette wobble"
                 }
               },
               "handle remapping": {
@@ -3030,7 +3030,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 1",
-                  "text": "Mitte = aus  ·  ±3 % Totzone"
+                  "text": "Centre = off  ·  ±3 % dead zone"
                 }
               },
               "handle remapping": {
@@ -3735,7 +3735,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Kein Beat in diesem Modus"
+                  "text": "No Beat in this mode"
                 }
               },
               "handle remapping": {
@@ -3774,7 +3774,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Kein Beat in diesem Modus"
+                  "text": "No Beat in this mode"
                 }
               },
               "handle remapping": {
@@ -3813,7 +3813,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Kein Beat in diesem Modus"
+                  "text": "No Beat in this mode"
                 }
               },
               "handle remapping": {
@@ -5556,7 +5556,7 @@
                   },
                   "type": "Text",
                   "handleName": "Parameter 2",
-                  "text": "Schließen"
+                  "text": "Close"
                 }
               },
               "handle remapping": {
