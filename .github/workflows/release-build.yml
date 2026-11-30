@@ -79,7 +79,7 @@ jobs:
 
   macos:
     needs: prepare
-    runs-on: macos-14   # Apple silicon
+    runs-on: macos-latest   # Apple silicon; fixed labels such as macos-14 are retired over time. The build step checks the CPU.
     env:
       TOOLS_REF: ec87919e20c9a95542b0d77929438df4f8eddcaa   # the same commit as the release job's pin
       PLUGIN: ${{ inputs.plugin }}
@@ -107,6 +107,7 @@ jobs:
         working-directory: port/${{ inputs.plugin }}
         run: |
           set -euo pipefail
+          [ "$(uname -m)" = arm64 ] || { echo "::error::this runner is $(uname -m), not Apple silicon: change runs-on"; exit 1; }
           SDK="$GITHUB_WORKSPACE/mpc-vst-plugins/vendor/mpc-plugin-builder-sdk"
           python3 "$SDK/tools/build.py" . --target native    # also builds host_sim
           MPC_SDK="$SDK" sh tests/run.sh
