@@ -1,23 +1,19 @@
-# Releases one plugin of this repository to a DRAFT release, in two parts:
-#   - MPC: open-mpc's reusable workflow builds it for both MPC CPU families, packages it for the open-mpc
-#     catalog and attaches the zips (job "release").
-#   - macOS: the same SDK builds it as a VST2 bundle for desktop hosts such as Ableton Live on a Mac with
-#     Apple silicon, runs the plugin's tests and host_sim, and attaches <Name>-<version>-macos.zip
-#     (jobs "macos" and "macos-release").
-# Install the draft's zips and test them before publishing the draft (publishing creates the tag).
-# See README.md, "Releasing".
+# Releases one plugin of this repository. You pick the plugin and the kind of release; everything else
+# follows from it:
+#   - the version: the plugin's current version (plugin.json) raised by the kind you picked
+#     (patch 1.0.0 -> 1.0.1, minor -> 1.1.0, major -> 2.0.0; "keep" leaves it as it is),
+#   - plugin.json "version" and info.version in src/ (.github/scripts/plugin_version.py), committed to main
+#     as "<Name> <version>",
+#   - the tag <plugin>-v<version>, which is created when you publish the draft.
+# It then starts "Release build" (release-build.yml) on main, which builds the MPC and macOS zips and
+# attaches them to a draft release. See README.md, "Releasing".
 #
-# Run it from the Actions tab: "Release" -> Run workflow, pick the plugin, enter its version.
-# Leave "dry_run" ticked for a build without a draft (the zips are then the run's artifacts).
+# A dry run commits nothing: it builds the current version, so you can check the build before a release.
 #
-# Each plugin is a folder at the repository root whose name is also its catalog id; the release tag
-# is <folder>-v<version>. The one-line description ("about") and the licence come from the plugin's
-# plugin.json ("description", "license"). A new plugin only needs its folder added to the list below.
-#
-# Before every release, move the three pins of open-mpc/mpc-vst-plugins (uses: ...@<sha>, tools_ref and
-# TOOLS_REF in the macos job) to its current main. The macOS build uses the SDK pinned there, so the MPC
-# and the macOS builds always come from the same SDK.
+# Each plugin is a folder at the repository root whose name is also its catalog id. A new plugin only
+# needs its folder added to the list below.
 name: Release
+run-name: Release ${{ inputs.plugin }} (${{ inputs.release }})${{ inputs.dry_run && ', dry run' || '' }}
 
 on:
   workflow_dispatch:
@@ -29,158 +25,124 @@ on:
           - dj-effects
           - echo-line
           - boom-808
-      version:
-        description: Version, the same as <plugin>/plugin.json (e.g. 1.0.0)
-        required: true
+      release:
+        description: >-
+          Kind of release: patch (fixes, 1.0.0 -> 1.0.1), minor (new parameters, modes, pages or platforms,
+          1.0.0 -> 1.1.0), major (2.0.0, should never be needed), keep (the version as it is: a plugin's first
+          release, or a new draft of a version that is not published yet)
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - keep
       dry_run:
-        description: Build and package only, no draft release
+        description: Build and package the current version only, no commit and no draft release
         type: boolean
         default: true
 
+concurrency:
+  group: release   # one version commit at a time
+  cancel-in-progress: false
+
 jobs:
-  prepare:
+  version:
     runs-on: ubuntu-latest
-    outputs:
-      about: ${{ steps.meta.outputs.about }}
-      license: ${{ steps.meta.outputs.license }}
-      asset: ${{ steps.meta.outputs.asset }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Read the plugin's metadata
-        id: meta
-        env:
-          PLUGIN: ${{ inputs.plugin }}
-          VERSION: ${{ inputs.version }}
-        run: |
-          python3 - <<'EOF'
-          import json, os, sys
-          plugin, version = os.environ["PLUGIN"], os.environ["VERSION"]
-          path = os.path.join(plugin, "plugin.json")
-          if not os.path.isfile(path):
-              sys.exit("::error::%s not found" % path)
-          meta = json.load(open(path, encoding="utf-8"))
-          if meta.get("version") != version:
-              sys.exit("::error::%s says version %s, not %s: set the version in plugin.json and src/ first"
-                       % (path, meta.get("version"), version))
-          for key in ("description", "license"):
-              if not meta.get(key):
-                  sys.exit("::error::%s has no %s" % (path, key))
-          about = " ".join(meta["description"].split())
-          asset = "-".join(meta["name"].split())   # the zips' file-name stem, as open-mpc's sdk_release.py makes it
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write("about=%s\nlicense=%s\nasset=%s\n" % (about, meta["license"], asset))
-          print("%s %s (%s): %s" % (plugin, version, meta["license"], about))
-          EOF
-
-  release:
-    needs: prepare
-    uses: open-mpc/mpc-vst-plugins/.github/workflows/vst-release.yml@ec87919e20c9a95542b0d77929438df4f8eddcaa
-    permissions: { contents: write }
-    with:
-      tools_ref: ec87919e20c9a95542b0d77929438df4f8eddcaa
-      tag: ${{ inputs.plugin }}-v${{ inputs.version }}
-      version: ${{ inputs.version }}
-      sdk_project: ${{ inputs.plugin }}
-      plugin_id: ${{ inputs.plugin }}
-      license: ${{ needs.prepare.outputs.license }}
-      about: ${{ needs.prepare.outputs.about }}
-      dry_run: ${{ inputs.dry_run }}
-
-  macos:
-    needs: prepare
-    runs-on: macos-14   # Apple silicon
-    env:
-      TOOLS_REF: ec87919e20c9a95542b0d77929438df4f8eddcaa   # the same commit as the release job's pin
-      PLUGIN: ${{ inputs.plugin }}
-      VERSION: ${{ inputs.version }}
-      ASSET: ${{ needs.prepare.outputs.asset }}
-    steps:
-      - name: Check out the plugins
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          path: port
-
-      - name: Check out mpc-vst-plugins (for its pinned SDK)
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          repository: open-mpc/mpc-vst-plugins
-          ref: ${{ env.TOOLS_REF }}
-          path: mpc-vst-plugins
-
-      - name: Fetch the pinned Akai SDK
-        run: git -C mpc-vst-plugins submodule update --init --depth 1 vendor/mpc-plugin-builder-sdk
-
-      - name: Build, test and package
-        working-directory: port/${{ inputs.plugin }}
-        run: |
-          set -euo pipefail
-          SDK="$GITHUB_WORKSPACE/mpc-vst-plugins/vendor/mpc-plugin-builder-sdk"
-          python3 "$SDK/tools/build.py" . --target native    # also builds host_sim
-          MPC_SDK="$SDK" sh tests/run.sh
-          python3 "$SDK/tools/build.py" . --target desktop
-          bundles=(build/desktop/*.vst)
-          [ ${#bundles[@]} = 1 ] && [ -d "${bundles[0]}" ] || { echo "::error::expected one .vst bundle in build/desktop"; exit 1; }
-          bundle="${bundles[0]}"
-          binary=$(ls "$bundle"/Contents/MacOS/*)
-          lipo -archs "$binary" | grep -qw arm64 || { echo "::error::$binary has no arm64 code: $(lipo -archs "$binary")"; exit 1; }
-          codesign --verify --deep --strict "$bundle"
-          "$SDK/.sdk-tools/host_sim" "$binary" test --seconds 3
-          name=$(basename "$bundle" .vst)
-          stem="$ASSET-$VERSION-macos"
-          stage="$RUNNER_TEMP/$stem" && rm -rf "$stage" && mkdir -p "$stage" "$GITHUB_WORKSPACE/dist"
-          ditto "$bundle" "$stage/$name.vst"    # ditto keeps the bundle and its signature intact
-          cat > "$stage/INSTALL.md" <<NOTES
-          ## macOS (Apple silicon)
-
-          \`$stem.zip\` holds **$name.vst**, a VST2 plug-in for desktop hosts such as Ableton Live on a Mac with an Apple chip. It has no touch-screen pages: the host shows a list of the plug-in's parameters.
-
-          1. Unzip it and move \`$name.vst\` to \`~/Library/Audio/Plug-Ins/VST/\` (in Finder: Go → Go to Folder…). Create the folder if it does not exist.
-          2. The plug-in is not notarised by Apple, so macOS blocks it after a download. Remove the download mark once, in Terminal:
-             \`xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST/"$name.vst"\`
-          3. Ableton Live: **Settings → Plug-Ins**, turn on **Use VST2 Plug-In System Folders**, then **Rescan**. $name is listed under **Plug-Ins → VST**.
-          NOTES
-          cp "$stage/INSTALL.md" "$GITHUB_WORKSPACE/dist/macos-notes.md"
-          ditto -c -k --norsrc --noextattr --keepParent "$stage" "$GITHUB_WORKSPACE/dist/$stem.zip"
-          unzip -l "$GITHUB_WORKSPACE/dist/$stem.zip"
-          {
-            echo "## macOS"
-            echo "- Zip: \`$stem.zip\` ($(du -h "$GITHUB_WORKSPACE/dist/$stem.zip" | cut -f1)), architectures: $(lipo -archs "$binary")"
-            echo "- Tests and host_sim passed on Apple silicon. Before publishing, load it in a host (Ableton Live) and try every parameter."
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload the macOS zip as a run artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ inputs.plugin }}-v${{ inputs.version }}-macos
-          path: dist/
-          retention-days: 14
-
-  macos-release:
-    # After "release", which creates or updates the draft (and refuses a published one) and rewrites its notes.
-    needs: [release, macos]
-    if: ${{ !inputs.dry_run }}
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
+    permissions:
+      contents: write   # the version commit
+      actions: write    # start "Release build"
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TAG: ${{ inputs.plugin }}-v${{ inputs.version }}
+      PLUGIN: ${{ inputs.plugin }}
+      KIND: ${{ inputs.release }}
+      DRY: ${{ inputs.dry_run }}
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: ${{ inputs.plugin }}-v${{ inputs.version }}-macos
-          path: dist
+      - name: Run from main only
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::run this workflow on main, not $GITHUB_REF"; exit 1; }
 
-      - name: Attach the macOS zip to the draft release
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # the newest main, which the version commit goes on top of
+
+      - name: Set the version
+        id: v
         run: |
           set -euo pipefail
-          draft=$(gh release view "$TAG" --json isDraft --jq .isDraft)
-          [ "$draft" = true ] || { echo "::error::$TAG is not a draft"; exit 1; }
-          gh release upload "$TAG" dist/*-macos.zip --clobber
-          gh release view "$TAG" --json body --jq .body > notes.md
-          if ! grep -q '^## macOS' notes.md; then
-            printf '\n' >> notes.md && cat dist/macos-notes.md >> notes.md
-            gh release edit "$TAG" --notes-file notes.md
+          current=$(python3 .github/scripts/plugin_version.py check "$PLUGIN")
+          if [ "$KIND" = keep ]; then
+            version=$current
+          elif [ "$DRY" = true ]; then
+            version=$(python3 .github/scripts/plugin_version.py bump "$PLUGIN" "$KIND")
+            git checkout -- "$PLUGIN"   # a dry run commits nothing
+          else
+            version=$(python3 .github/scripts/plugin_version.py bump "$PLUGIN" "$KIND")
           fi
+          tag="$PLUGIN-v$version"
+          state=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+                    --jq ".[] | select(.tag_name == \"$tag\") | if .draft then \"draft\" else \"published\" end" | head -1)
+          if [ "$state" = published ]; then
+            if [ "$KIND" = keep ]; then
+              echo "::error::$tag is already published: pick patch, minor or major"
+            else
+              echo "::error::$tag is already published, although plugin.json says $current: check the versions"
+            fi
+            exit 1
+          fi
+          if [ "$DRY" != true ] && git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "::error::the tag $tag exists already: check the versions"; exit 1
+          fi
+          name=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["name"])' "$PLUGIN/plugin.json")
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "$PLUGIN: $current -> $version ($KIND), tag $tag, existing release: ${state:-none}"
+
+      - name: Commit the version to main
+        if: ${{ !inputs.dry_run && inputs.release != 'keep' }}
+        env:
+          NAME: ${{ steps.v.outputs.name }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add "$PLUGIN/plugin.json" "$PLUGIN/src"
+          git commit -m "$NAME $VERSION" -m "Set by the Release workflow ($KIND release), run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+          git push origin HEAD:main
+
+      - name: Start "Release build"
+        run: |
+          set -euo pipefail
+          since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run release-build.yml --ref main -f plugin="$PLUGIN" -f dry_run="$DRY"
+          url=""
+          for i in 1 2 3 4 5 6; do   # the new run shows up after a few seconds
+            sleep 5
+            url=$(gh run list --workflow release-build.yml --event workflow_dispatch --limit 5 --json url,createdAt \
+                    --jq "[.[] | select(.createdAt >= \"$since\")][0].url // empty")
+            [ -z "$url" ] || break
+          done
+          echo "started: ${url:-(not listed yet, see the Actions tab)}"
+          echo "url=$url" >> "$GITHUB_ENV"
+
+      - name: Summary
+        env:
+          CURRENT: ${{ steps.v.outputs.current }}
+          VERSION: ${{ steps.v.outputs.version }}
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          {
+            echo "## $PLUGIN"
+            if [ "$DRY" = true ]; then
+              echo "Dry run: nothing committed. **Release build** builds the current version $CURRENT; a real $KIND release would be **$VERSION** (tag \`$TAG\`)."
+            elif [ "$KIND" = keep ]; then
+              echo "Version **$VERSION** kept. **Release build** puts it on the draft release \`$TAG\`."
+            else
+              echo "Version $CURRENT -> **$VERSION**, committed to main. **Release build** puts it on the draft release \`$TAG\`."
+            fi
+            echo
+            echo "Release build: ${url:-see the Actions tab}"
+          } >> "$GITHUB_STEP_SUMMARY"

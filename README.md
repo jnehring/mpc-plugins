@@ -125,30 +125,41 @@ python3 tools/mpc_remote.py <mpc-ip> restart
 
 ## Releasing
 
-Releases are built by GitHub Actions, never by hand. One workflow, [.github/workflows/release.yml](.github/workflows/release.yml), releases one plugin at a time; you pick it when you start the workflow. It runs four jobs:
+Releases are built by GitHub Actions, never by hand. You choose only the plugin and the kind of release; the version numbers, the version commit and the tag follow from that. Two workflows do the work:
 
-| Job | Runs on | What it does |
+- **Release** ([release.yml](.github/workflows/release.yml)) is the one you start. It reads the plugin's current version from `plugin.json`, raises it, writes it to `plugin.json` and to `info.version` in `src/` (with [.github/scripts/plugin_version.py](.github/scripts/plugin_version.py)), commits that to `main` as `<Name> <version>`, and starts Release build.
+- **Release build** ([release-build.yml](.github/workflows/release-build.yml)) builds the version that is in `plugin.json` and puts every zip on a draft release tagged `<plugin>-v<version>`, for example `echo-line-v1.0.0`:
+
+  | Job | Runs on | What it does |
+  | --- | --- | --- |
+  | `prepare` | Linux | Reads the version and stops if `plugin.json` and `info.version` in `src/` disagree, or if `description` or `license` is missing. |
+  | `release` | Linux | [open-mpc](https://open-mpc.github.io/workflow.html)'s reusable release workflow. It builds the plugin for both MPC CPUs, packages the MPC zips, runs open-mpc's catalog check and attaches the zips to the draft with release notes. |
+  | `macos` | macOS, Apple silicon | Builds the plugin with the same SDK, runs `tests/run.sh` and `host_sim`, builds the VST2 bundle (`--target desktop`), checks its signature and packs `<Name>-<version>-macos.zip`. |
+  | `macos-release` | Linux | Attaches the macOS zip to the same draft and adds the macOS install steps to the release notes. |
+
+The release stays a **draft** until you publish it, so nobody sees it before you have tested it. Publishing creates the tag.
+
+### Kinds of release
+
+| Kind | Version | When |
 | --- | --- | --- |
-| `prepare` | Linux | Reads the plugin's `plugin.json` and stops if its `version` differs from the version you entered, or if `description` or `license` is missing. |
-| `release` | Linux | [open-mpc](https://open-mpc.github.io/workflow.html)'s reusable release workflow. It builds the plugin for both MPC CPUs, packages the MPC zips, runs open-mpc's catalog check and attaches the zips to a draft release with release notes. |
-| `macos` | macOS, Apple silicon | Builds the plugin with the same SDK, runs `tests/run.sh` and `host_sim`, builds the VST2 bundle (`--target desktop`), checks its signature and packs `<Name>-<version>-macos.zip`. |
-| `macos-release` | Linux | Attaches the macOS zip to the same draft and adds the macOS install steps to the release notes. |
+| `patch` | 1.0.0 → 1.0.1 | Fixes. |
+| `minor` | 1.0.0 → 1.1.0 | New parameters, modes, pages or platforms. |
+| `major` | 1.0.0 → 2.0.0 | Changed parameter indices. This breaks saved projects and automation, so it should never be needed. |
+| `keep` | 1.0.0 stays | A plugin's first release, or a new draft of a version that is not published yet (after a fix found while testing the draft). |
 
-The release is a **draft** until you publish it, so nobody sees it before you have tested it. Its tag is `<plugin>-v<version>`, for example `echo-line-v1.0.0`.
-
-### Versions
-
-Versions are `X.Y.Z`. Raise Z for fixes and Y for new parameters, modes or pages. X would mean parameter indices changed, which breaks saved projects and automation, so it never should. The `uid` in `plugin.json`, the parameter order and the mode order stay the same for ever; new parameters and modes are only appended.
+Minor and patch go up to 9, because the plugin reports its version to the host as four digits (1.1.0 is `info.version = 1100`). The `uid` in `plugin.json`, the parameter order and the mode order stay the same for ever; new parameters and modes are only appended.
 
 ### Steps
 
-1. **Prepare.** Set the new version in `plugin.json` (`version`) and in `src/` (`info.version`, for example 1000 for 1.0.0). Build and test locally, commit and push to `main`.
-2. **Update the pin.** The workflow uses `open-mpc/mpc-vst-plugins` at one commit, written three times in `release.yml`: `uses: ...@<sha>` and `tools_ref` in the `release` job, and `TOOLS_REF` in the `macos` job. Move all three to the current `main` of that repository. Its install scripts, its checks and the SDK both builds use reach the release only through this pin.
-3. **Dry run.** On GitHub, go to **Actions → Release → Run workflow**, pick the plugin, enter the version and leave **dry_run** ticked. The run builds everything and keeps the zips as run artifacts, without a release. Each job's summary lists its zips.
-4. **Draft.** Run it again with **dry_run** unticked. All zips go to a draft release. Running it again for the same version replaces the draft's zips and notes; the workflow refuses a version that is already published.
-5. **Test on the devices.** Download the zips from the draft:
+1. **Update the pin.** Release build uses `open-mpc/mpc-vst-plugins` at one commit, written three times in `release-build.yml`: `uses: ...@<sha>` and `tools_ref` in the `release` job, and `TOOLS_REF` in the `macos` job. Move all three to the current `main` of that repository, and commit and push. Its install scripts, its checks and the SDK both builds use reach the release only through this pin.
+2. **Dry run.** On GitHub, go to **Actions → Release → Run workflow**, pick the plugin and the kind of release, and leave **dry_run** ticked. It commits nothing and builds the current version, so you see that everything builds before you release. The Release run's summary names the version a real release would get and links the Release build run, whose artifacts hold the zips.
+3. **Draft.** Run it again with **dry_run** unticked. The new version is committed to `main` and all zips go to a draft release.
+4. **Test on the devices.** Download the zips from the draft:
    - MPC: install `-mpc-sdk.zip` as described in [Install on your MPC](#install-on-your-mpc). Load the plugin, play through every mode, turn every Q-Link, and save and reload a project.
    - Mac: install `-macos.zip` as described in [Install on a Mac](#install-on-a-mac-ableton-live). Load it in Ableton Live, try every parameter, and save and reload a Live set.
+
+   If you find a bug, fix it on `main` and run Release again with `keep`: the draft gets new zips at the same version.
 
    Then add a record per device to `tested.json` at the repository root and commit it. Every record names its plugin with `id`; the open-mpc catalog shows these records as "Tested on".
 
@@ -158,14 +169,16 @@ Versions are `X.Y.Z`. Raise Z for fixes and Y for new parameters, modes or pages
    ]
    ```
 
-6. **Publish.** Publish the draft on GitHub. Publishing creates the tag, and people get exactly the zips you tested.
+5. **Publish.** Publish the draft on GitHub. Publishing creates the tag, and people get exactly the zips you tested.
+
+Release commits to `main` with the workflow's own token. If `main` is ever protected against direct pushes, that token needs to be allowed to push.
 
 **CPU figure (optional):** the MPC zips' `INSTALL.md` has a CPU section only if `<plugin>/bench.txt` exists. That file is the `-j` output of open-mpc's `tools/bench.sh`, measured on a device (see their `docs/BENCH.md`).
 
 ### A new plugin
 
-1. Give it its own folder at the repository root, with `plugin.json` (`name`, `version`, `description` in one line, `license`), `src/`, `skins/` and `tests/run.sh`. The `macos` job runs `tests/run.sh`, so every plugin needs one. The folder name is also the plugin's catalog id and the prefix of its release tags, so choose it once and keep it.
-2. Add the folder name to the `plugin` list (`options`) at the top of `release.yml`.
+1. Give it its own folder at the repository root, with `plugin.json` (`name`, `version`, `description` in one line, `license`), `src/` with one `info.version = NNNN;` line, `skins/` and `tests/run.sh`. The `macos` job runs `tests/run.sh`, so every plugin needs one. The folder name is also the plugin's catalog id and the prefix of its release tags, so choose it once and keep it.
+2. Add the folder name to the `plugin` list (`options`) at the top of `release.yml`. Its first release uses the kind `keep`, so it is released at the version its `plugin.json` already has.
 3. After its first published release, list it in the open-mpc catalog (below).
 
 ### Listing in the open-mpc catalog
